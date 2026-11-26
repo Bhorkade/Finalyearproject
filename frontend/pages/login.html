@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - HireReady</title>
+  <meta name="description" content="Sign in to your HireReady account to access real-time dashboards, courses, and career tools.">
+  
+  <style id="auth-cloak">body { display: none !important; }</style>
+
+  <link rel="stylesheet" href="../css/main.css?v=3.2">
+  <link rel="stylesheet" href="../css/auth.css?v=3.2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body class="auth-page-container">
+
+  <div class="auth-wrapper glass-card">
+    <div class="auth-header">
+      <div style="margin-bottom: 14px; display: flex; justify-content: center;"><img src="../assets/images/logo-transparent.png" class="brand-logo-img light-logo" alt="HireReady" style="height: 46px;"><img src="../assets/images/logo-dark.png" class="brand-logo-img dark-logo" alt="HireReady" style="height: 46px;"></div>
+      <h2>Sign In to <span class="gradient-text">HireReady</span></h2>
+      <p>Enter your credentials to access your dashboard</p>
+    </div>
+
+    <div class="auth-alert error" id="login-error-alert" style="display: none;">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span id="login-error-msg">Invalid credentials</span>
+    </div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label for="login-email">Email Address</label>
+        <div style="position: relative;">
+          <input type="email" id="login-email" class="form-control" placeholder="name@domain.com" required autocomplete="email" autofocus>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <label for="login-password" style="margin-bottom: 0;">Password</label>
+        </div>
+        <input type="password" id="login-password" class="form-control" placeholder="••••••••••••" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In to Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+        Don't have an account yet? 
+        <a href="register.html" style="color: var(--accent-blue); font-weight: 600;">Create Student Account</a>
+      </p>
+
+      <div style="padding-top: 14px; border-top: 1px solid var(--card-border); font-size: 0.85rem; color: var(--text-dim);">
+        <i class="fa-solid fa-shield-halved" style="color: var(--accent-amber); margin-right: 4px;"></i> Platform Administrator? 
+        <a href="owner-login.html" style="color: var(--accent-amber); font-weight: 600;">Owner Command Gateway &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      // If already authenticated, redirect to appropriate interface immediately
+      await Auth.redirectIfAuthenticated();
+
+      const form = document.getElementById("login-form");
+      const errBox = document.getElementById("login-error-alert");
+      const errMsg = document.getElementById("login-error-msg");
+      const submitBtn = document.getElementById("login-submit-btn");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errBox.classList.remove("error");
+        errBox.style.display = "none";
+
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Authenticating...';
+
+        try {
+          const user = await Auth.login(email, password);
+          App.showToast(`Welcome back, ${user.name}!`, "success");
+          setTimeout(() => {
+            Auth.redirectAfterLogin(user);
+          }, 400);
+        } catch (error) {
+          errBox.classList.add("error");
+          errBox.style.display = "flex";
+          errMsg.textContent = error.message;
+          App.showToast(error.message, "error");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Account';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

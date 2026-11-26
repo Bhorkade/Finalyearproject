@@ -1,0 +1,877 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock Tests & Scheduled Assessments — HireReady</title>
+  <meta name="description" content="Official scheduled assessments assigned by instructors and self-paced technical screening tests.">
+
+  <style>
+    #auth-cloak {
+      position: fixed; inset: 0; background: #070913; z-index: 99999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'Inter', system-ui, sans-serif; color: #94a3b8;
+    }
+    .cloak-spinner {
+      width: 44px; height: 44px; border: 3px solid rgba(29, 114, 254, 0.2);
+      border-top-color: #1d72fe; border-radius: 50%;
+      animation: cloakSpin 0.75s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes cloakSpin { to { transform: rotate(360deg); } }
+  </style>
+  <div id="auth-cloak">
+    <div class="cloak-spinner"></div>
+    <div style="font-size: 0.9rem; letter-spacing: 0.04em;">Verifying candidate authorization...</div>
+  </div>
+
+  <link rel="stylesheet" href="../css/main.css?v=3.5">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.5">
+  <link rel="stylesheet" href="../css/student.css?v=3.5">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-container">
+    <aside class="app-sidebar" id="app-sidebar">
+      <!-- Populated dynamically via Auth.renderNavigation('student', 'mock-tests') -->
+    </aside>
+
+    <main class="app-main">
+      <header class="top-nav">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div style="font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-list-check" style="color: var(--blue-500);"></i>
+            <span>Technical Screening Tests</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+
+          <div class="header-profile-capsule" id="header-user-capsule" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+            <img class="header-avatar" id="header-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Profile">
+            <div class="header-user-meta">
+              <span class="header-user-name" id="header-user-name">Candidate</span>
+              <span class="header-user-role" id="header-user-role">Student</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim); margin-left: 4px;"></i>
+            
+            <div class="header-dropdown-menu" id="header-dropdown-menu"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-viewport" style="padding: 24px;">
+        
+        <!-- Main Assessment Portal View -->
+        <div id="assessment-portal-view">
+          <div class="page-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+            <div>
+              <span class="badge" style="background: rgba(29, 114, 254, 0.1); color: var(--blue-500); border: 1px solid rgba(29, 114, 254, 0.25); font-weight: 700; margin-bottom: 8px; display: inline-block;">
+                <i class="fa-solid fa-graduation-cap"></i> Evaluated Readiness
+              </span>
+              <h2 class="page-title" style="font-size: 1.6rem; font-weight: 800; color: var(--text-main);">Assessments & Online Tests</h2>
+              <p class="page-subtitle">Complete scheduled examinations assigned by your instructors and track your readiness score.</p>
+            </div>
+            
+            <!-- Tab Navigation Strip -->
+            <div style="display: flex; gap: 6px; background: var(--bg-tertiary); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--card-border);">
+              <button class="btn btn-sm btn-primary" id="tab-scheduled-btn" onclick="switchTestTab('scheduled')"><i class="fa-solid fa-calendar-check"></i> Scheduled Tests</button>
+              <button class="btn btn-sm btn-secondary" id="tab-practice-btn" onclick="switchTestTab('practice')"><i class="fa-solid fa-dumbbell"></i> Practice Quizzes</button>
+              <button class="btn btn-sm btn-secondary" id="tab-history-btn" onclick="switchTestTab('history')"><i class="fa-solid fa-clock-rotate-left"></i> My Scores</button>
+            </div>
+          </div>
+
+          <!-- TAB 1: Scheduled Tests from Admin -->
+          <div id="tab-content-scheduled">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);"><i class="fa-solid fa-clock" style="color: var(--blue-500); margin-right: 6px;"></i> Active & Upcoming Assessments</h3>
+              <button class="btn btn-secondary btn-sm" onclick="loadScheduledTests()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+
+            <div class="tests-grid" id="scheduled-tests-grid">
+              <div style="text-align: center; color: var(--text-dim); padding: 40px; grid-column: 1 / -1;">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                Loading scheduled assessments from database...
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Practice Quizzes -->
+          <div id="tab-content-practice" style="display: none;">
+            <div style="margin-bottom: 16px;">
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);"><i class="fa-solid fa-dumbbell" style="color: var(--accent-emerald); margin-right: 6px;"></i> Self-Paced Practice Question Bank</h3>
+              <p class="page-subtitle">Brush up on core competencies with untimed quick-fire practice questions.</p>
+            </div>
+
+            <div class="tests-grid">
+              <div class="test-card">
+                <div>
+                  <div class="test-card-header">
+                    <span class="badge" style="background: rgba(29, 114, 254, 0.1); color: var(--blue-500);">JavaScript Core</span>
+                    <span class="badge badge-emerald">Untimed</span>
+                  </div>
+                  <h3 class="test-title">JS Runtime & ES6+ Concepts</h3>
+                  <p class="test-desc">Closures, Event Loop, Microtask Queue, Promise Chains, and Prototypal Inheritance.</p>
+                </div>
+                <div>
+                  <div class="test-meta-row">
+                    <div class="test-meta-item"><i class="fa-regular fa-clock"></i> 10 Mins</div>
+                    <div class="test-meta-item"><i class="fa-solid fa-circle-question"></i> 5 Questions</div>
+                  </div>
+                  <div class="test-card-footer">
+                    <span style="font-size: 0.78rem; color: var(--text-dim);">Practice Drill</span>
+                    <button class="btn btn-primary btn-sm" onclick="startPracticeQuiz('js')">Start Practice &rarr;</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="test-card">
+                <div>
+                  <div class="test-card-header">
+                    <span class="badge" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">Algorithms</span>
+                    <span class="badge badge-emerald">Untimed</span>
+                  </div>
+                  <h3 class="test-title">DSA & Complexity Fundamentals</h3>
+                  <p class="test-desc">Big-O analysis, binary search, tree traversals, and dynamic programming subproblems.</p>
+                </div>
+                <div>
+                  <div class="test-meta-row">
+                    <div class="test-meta-item"><i class="fa-regular fa-clock"></i> 15 Mins</div>
+                    <div class="test-meta-item"><i class="fa-solid fa-circle-question"></i> 5 Questions</div>
+                  </div>
+                  <div class="test-card-footer">
+                    <span style="font-size: 0.78rem; color: var(--text-dim);">Practice Drill</span>
+                    <button class="btn btn-primary btn-sm" onclick="startPracticeQuiz('dsa')">Start Practice &rarr;</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="test-card">
+                <div>
+                  <div class="test-card-header">
+                    <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">Databases</span>
+                    <span class="badge badge-emerald">Untimed</span>
+                  </div>
+                  <h3 class="test-title">SQL, MongoDB & Storage Engine</h3>
+                  <p class="test-desc">Compound indexing, ACID transaction isolation levels, normalization, and aggregation pipelines.</p>
+                </div>
+                <div>
+                  <div class="test-meta-row">
+                    <div class="test-meta-item"><i class="fa-regular fa-clock"></i> 12 Mins</div>
+                    <div class="test-meta-item"><i class="fa-solid fa-circle-question"></i> 5 Questions</div>
+                  </div>
+                  <div class="test-card-footer">
+                    <span style="font-size: 0.78rem; color: var(--text-dim);">Practice Drill</span>
+                    <button class="btn btn-primary btn-sm" onclick="startPracticeQuiz('db')">Start Practice &rarr;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: History & Past Attempts -->
+          <div id="tab-content-history" style="display: none;">
+            <div style="margin-bottom: 16px;">
+              <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);"><i class="fa-solid fa-clock-rotate-left" style="color: var(--blue-500); margin-right: 6px;"></i> My Completed Assessments</h3>
+              <p class="page-subtitle">All graded test submissions, scores, and readiness verification certificates.</p>
+            </div>
+
+            <div class="glass-card" style="padding: 20px;">
+              <div class="admin-table-container">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Assessment Title</th>
+                      <th>Category</th>
+                      <th>Score</th>
+                      <th>Percentage</th>
+                      <th>Result</th>
+                      <th>Time Spent</th>
+                      <th>Attempted Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="student-history-tbody">
+                    <tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 24px;"><i class="fa-solid fa-spinner fa-spin"></i> Loading test history...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE EXAM TAKING VIEWPORT (Shown when test starts) -->
+        <div id="live-exam-view" style="display: none;">
+          <div class="exam-container">
+            
+            <!-- Sticky Exam Topbar -->
+            <div class="exam-topbar">
+              <div>
+                <span class="badge badge-blue" id="exam-badge-category" style="margin-bottom: 4px;">Assessment</span>
+                <h2 id="exam-test-title" style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">Assessment Title</h2>
+              </div>
+              <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="exam-timer-pill normal" id="exam-timer-pill">
+                  <i class="fa-regular fa-clock"></i>
+                  <span id="exam-timer-display">30:00</span>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="confirmExitExam()"><i class="fa-solid fa-xmark"></i> Exit</button>
+              </div>
+            </div>
+
+            <!-- Question Number Indicator & Grid -->
+            <div style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-muted);" id="exam-q-counter">Question 1 of 10</div>
+              <div class="q-nav-grid" id="exam-q-nav-grid"></div>
+            </div>
+
+            <!-- Active Question Box -->
+            <div class="exam-question-card">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                <span class="badge" style="background: var(--bg-tertiary); color: var(--text-dim);" id="exam-q-marks">2 Marks</span>
+              </div>
+              <div class="exam-q-text" id="exam-q-statement">Loading question...</div>
+              
+              <div id="exam-options-container">
+                <!-- Options rendered here -->
+              </div>
+
+              <!-- Question Navigation Controls -->
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; pt-3; border-top: 1px solid var(--card-border); padding-top: 16px;">
+                <button class="btn btn-secondary" id="exam-prev-btn" onclick="prevQuestion()" disabled><i class="fa-solid fa-arrow-left"></i> Previous</button>
+                <button class="btn btn-primary" id="exam-next-btn" onclick="nextQuestion()">Next Question <i class="fa-solid fa-arrow-right"></i></button>
+              </div>
+            </div>
+
+            <!-- Submit Strip -->
+            <div style="display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px 20px;">
+              <div style="font-size: 0.85rem; color: var(--text-dim);">
+                <i class="fa-solid fa-circle-info" style="color: var(--blue-500); margin-right: 6px;"></i> Answer all questions before final submission.
+              </div>
+              <button class="btn btn-primary" style="background: #10b981; border-color: #10b981;" onclick="submitExam(false)">
+                <i class="fa-solid fa-paper-plane"></i> Submit Assessment
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SCORECARD / RESULT VIEW -->
+        <div id="exam-result-view" style="display: none; max-width: 860px; margin: 0 auto;">
+          <div class="glass-card" style="padding: 36px; text-align: center; margin-bottom: 24px;">
+            <div id="result-icon-box" style="font-size: 3.5rem; color: #10b981; margin-bottom: 14px;">
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px;" id="result-status-title">Assessment Completed!</h2>
+            <p class="page-subtitle" id="result-test-name">Web Development Readiness Assessment</p>
+
+            <div style="display: flex; justify-content: center; gap: 24px; margin: 24px 0;">
+              <div style="background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 28px;">
+                <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Score Earned</div>
+                <div style="font-size: 1.8rem; font-weight: 800; color: var(--text-main);" id="result-score-val">0 / 0</div>
+              </div>
+              <div style="background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 28px;">
+                <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Percentage</div>
+                <div style="font-size: 1.8rem; font-weight: 800; color: var(--blue-500);" id="result-pct-val">0%</div>
+              </div>
+              <div style="background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 28px;">
+                <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Result</div>
+                <div style="font-size: 1.8rem; font-weight: 800; color: #10b981;" id="result-badge-val">PASSED</div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: center; gap: 12px;">
+              <button class="btn btn-secondary" onclick="exitToPortal()"><i class="fa-solid fa-arrow-left"></i> Return to Portal</button>
+              <button class="btn btn-primary" onclick="toggleDetailedBreakdown()"><i class="fa-solid fa-list-check"></i> Review Answers & Explanations</button>
+            </div>
+          </div>
+
+          <!-- Detailed Question Breakdown -->
+          <div id="result-breakdown-container" style="display: none;">
+            <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px;">Detailed Question Review & Solutions</h3>
+            <div id="breakdown-items-list"></div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    // State management for Assessment Engine
+    let allScheduledTests = [];
+    let currentExam = null;
+    let currentQuestionIdx = 0;
+    let studentAnswers = {};
+    let examTimerInterval = null;
+    let secondsRemaining = 0;
+    let examStartTime = 0;
+
+    // Practice Quiz fallback data
+    const practiceQuizzes = {
+      js: {
+        title: "JavaScript Core Practice Drill",
+        category: "Web Development",
+        questions: [
+          {
+            question: "What does `typeof typeof 1` evaluate to in JavaScript?",
+            options: ["'number'", "'string'", "'undefined'", "'object'"],
+            correct_option: 1,
+            marks: 2,
+            explanation: "`typeof 1` returns the string 'number'. Then `typeof 'number'` returns 'string'."
+          },
+          {
+            question: "Which mechanism retains outer lexical scope variables in closures?",
+            options: ["Heap Lookup", "Lexical Environment closure reference", "Event Loop Microtask", "Prototype Chain"],
+            correct_option: 1,
+            marks: 2,
+            explanation: "Closures maintain a direct reference to outer scope variables preserved on the heap."
+          },
+          {
+            question: "What is the primary difference between `null` and `undefined`?",
+            options: [
+              "`undefined` indicates uninitialized variable; `null` represents intentional absence of object",
+              "`null` is assigned automatically by browser; `undefined` must be assigned explicitly",
+              "Both are identical in strict equality `===` comparison",
+              "`null` is a primitive type; `undefined` is an ES6 symbol"
+            ],
+            correct_option: 0,
+            marks: 2,
+            explanation: "`undefined` means a variable has been declared but not assigned a value. `null` is an explicit assignment signifying no value."
+          }
+        ]
+      },
+      dsa: {
+        title: "DSA & Complexity Practice Drill",
+        category: "DSA & Algorithms",
+        questions: [
+          {
+            question: "What is the worst-case time complexity of QuickSort when choosing bad pivots?",
+            options: ["O(N log N)", "O(N)", "O(N²)", "O(2^N)"],
+            correct_option: 2,
+            marks: 2,
+            explanation: "Unbalanced partitions degenerate QuickSort recursion tree to depth N, taking O(N²) comparisons."
+          },
+          {
+            question: "Which data structure uses LIFO (Last In First Out) ordering?",
+            options: ["Queue", "Stack", "Priority Queue", "Circular Buffer"],
+            correct_option: 1,
+            marks: 2,
+            explanation: "Stack operates strictly in Last-In First-Out sequence."
+          }
+        ]
+      },
+      db: {
+        title: "Databases & MongoDB Practice Drill",
+        category: "Database & SQL",
+        questions: [
+          {
+            question: "In MongoDB, which query operator matches array elements satisfying all specified expressions?",
+            options: ["$in", "$all", "$elemMatch", "$exists"],
+            correct_option: 2,
+            marks: 2,
+            explanation: "`$elemMatch` ensures that at least one array element satisfies all matching conditions."
+          },
+          {
+            question: "What property guarantees database transactions are processed reliably in ACID?",
+            options: ["Asynchronous", "Atomicity", "Availability", "Authentication"],
+            correct_option: 1,
+            marks: 2,
+            explanation: "Atomicity ensures all statements in a transaction complete successfully, or all rollback."
+          }
+        ]
+      }
+    };
+
+    function switchTestTab(tab) {
+      document.getElementById('tab-content-scheduled').style.display = tab === 'scheduled' ? 'block' : 'none';
+      document.getElementById('tab-content-practice').style.display = tab === 'practice' ? 'block' : 'none';
+      document.getElementById('tab-content-history').style.display = tab === 'history' ? 'block' : 'none';
+
+      document.getElementById('tab-scheduled-btn').className = tab === 'scheduled' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+      document.getElementById('tab-practice-btn').className = tab === 'practice' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+      document.getElementById('tab-history-btn').className = tab === 'history' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+
+      if (tab === 'history') loadStudentHistory();
+    }
+
+    async function loadScheduledTests() {
+      const grid = document.getElementById('scheduled-tests-grid');
+      if (!grid) return;
+
+      try {
+        const res = await API.get('/tests');
+        if (!res.success) throw new Error(res.message);
+
+        allScheduledTests = res.data.tests || [];
+
+        if (allScheduledTests.length === 0) {
+          grid.innerHTML = `
+            <div style="text-align: center; color: var(--text-dim); padding: 48px; grid-column: 1 / -1;">
+              <i class="fa-solid fa-calendar-xmark" style="font-size: 2.5rem; margin-bottom: 12px; opacity: 0.5; display: block;"></i>
+              No active assessments scheduled right now. Check back soon or try Practice Quizzes!
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = allScheduledTests.map(t => {
+          const tid = t._id || t.id;
+          const statusClass = t.computed_status === 'active' ? 'badge-active' :
+                             t.computed_status === 'scheduled' ? 'badge-scheduled' : 'badge-completed';
+          const statusText = t.computed_status === 'active' ? '<span class="pulsing-dot" style="display:inline-block; margin-right:4px;"></span> Active' :
+                            t.computed_status === 'scheduled' ? 'Upcoming' : 'Closed';
+
+          const endDateStr = t.scheduled_end ? new Date(t.scheduled_end).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Open';
+
+          let actionBtn;
+          if (t.attempted) {
+            actionBtn = `
+              <div style="display: flex; gap: 8px;">
+                <button class="btn btn-secondary btn-sm" onclick="startOfficialExam('${tid}')"><i class="fa-solid fa-rotate-right"></i> Retake</button>
+              </div>
+            `;
+          } else {
+            actionBtn = `<button class="btn btn-primary btn-sm" onclick="startOfficialExam('${tid}')"><i class="fa-solid fa-play"></i> Start Assessment</button>`;
+          }
+
+          return `
+            <div class="test-card">
+              <div>
+                <div class="test-card-header">
+                  <span class="badge" style="background: rgba(29, 114, 254, 0.08); color: var(--blue-500); font-size: 0.75rem; border: 1px solid rgba(29, 114, 254, 0.2);">${t.category || 'General'}</span>
+                  <span class="badge ${statusClass}">${statusText}</span>
+                </div>
+                <h3 class="test-title">${t.title}</h3>
+                <p class="test-desc">${t.description || 'Comprehensive evaluation assigned by your mentor.'}</p>
+              </div>
+
+              <div>
+                <div class="test-meta-row">
+                  <div class="test-meta-item"><i class="fa-regular fa-clock"></i> ${t.duration_minutes} Mins</div>
+                  <div class="test-meta-item"><i class="fa-solid fa-circle-question"></i> ${t.total_questions || 0} Questions</div>
+                  <div class="test-meta-item"><i class="fa-solid fa-trophy"></i> ${t.total_marks || 0} Marks</div>
+                </div>
+
+                ${t.attempted ? `
+                  <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.78rem; font-weight: 700; color: #10b981;"><i class="fa-solid fa-check"></i> Previous Attempt</span>
+                    <span style="font-weight: 800; font-size: 0.85rem; color: var(--text-main);">${t.student_score} / ${t.total_marks} (${t.student_percentage}%)</span>
+                  </div>
+                ` : `
+                  <div style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 12px;">
+                    <i class="fa-regular fa-calendar"></i> Deadline: ${endDateStr}
+                  </div>
+                `}
+
+                <div class="test-card-footer">
+                  <span class="badge" style="background: var(--bg-tertiary); color: var(--text-dim); font-size: 0.72rem;">Pass: ${t.passing_percentage}%</span>
+                  ${actionBtn}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      } catch (err) {
+        console.error("Failed to load assessments:", err);
+        grid.innerHTML = `<div style="text-align: center; color: var(--accent-rose); padding: 32px; grid-column: 1 / -1;">Failed to load assessments: ${err.message}</div>`;
+      }
+    }
+
+    async function startOfficialExam(testId) {
+      try {
+        App.showToast("Loading assessment questions...", "info");
+        const res = await API.get(`/tests/${testId}`);
+        if (!res.success) throw new Error(res.message);
+
+        const test = res.data.test;
+        currentExam = {
+          id: test._id || test.id,
+          title: test.title,
+          category: test.category,
+          duration_minutes: test.duration_minutes || 30,
+          total_marks: test.total_marks,
+          passing_percentage: test.passing_percentage || 60,
+          questions: test.questions || [],
+          is_official: true
+        };
+
+        initExamSession();
+      } catch (err) {
+        console.error("Failed to start assessment:", err);
+        App.showToast("Could not start assessment: " + err.message, "error");
+      }
+    }
+
+    function startPracticeQuiz(type) {
+      const p = practiceQuizzes[type];
+      if (!p) return;
+
+      currentExam = {
+        id: "practice_" + type,
+        title: p.title,
+        category: p.category,
+        duration_minutes: 15,
+        total_marks: p.questions.reduce((sum, q) => sum + (q.marks || 2), 0),
+        passing_percentage: 60,
+        questions: p.questions,
+        is_official: false
+      };
+
+      initExamSession();
+    }
+
+    function initExamSession() {
+      currentQuestionIdx = 0;
+      studentAnswers = {};
+      examStartTime = Date.now();
+      secondsRemaining = currentExam.duration_minutes * 60;
+
+      document.getElementById('assessment-portal-view').style.display = 'none';
+      document.getElementById('exam-result-view').style.display = 'none';
+      document.getElementById('live-exam-view').style.display = 'block';
+
+      document.getElementById('exam-test-title').textContent = currentExam.title;
+      document.getElementById('exam-badge-category').textContent = currentExam.category || "Assessment";
+
+      renderNavGrid();
+      renderActiveQuestion();
+      startExamTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startExamTimer() {
+      if (examTimerInterval) clearInterval(examTimerInterval);
+
+      const timerDisplay = document.getElementById('exam-timer-display');
+      const timerPill = document.getElementById('exam-timer-pill');
+
+      function updateTimer() {
+        const mins = Math.floor(secondsRemaining / 60);
+        const secs = secondsRemaining % 60;
+        timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        if (secondsRemaining <= 300) { // under 5 mins
+          timerPill.className = 'exam-timer-pill';
+        } else {
+          timerPill.className = 'exam-timer-pill normal';
+        }
+
+        if (secondsRemaining <= 0) {
+          clearInterval(examTimerInterval);
+          App.showToast("Time expired! Submitting your answers automatically...", "info");
+          submitExam(true);
+        }
+        secondsRemaining--;
+      }
+
+      updateTimer();
+      examTimerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('exam-q-nav-grid');
+      grid.innerHTML = currentExam.questions.map((q, idx) => {
+        const isAnswered = studentAnswers[String(idx)] !== undefined;
+        const isCurrent = idx === currentQuestionIdx;
+        let cls = "q-nav-btn";
+        if (isAnswered) cls += " answered";
+        if (isCurrent) cls += " current";
+
+        return `<button class="${cls}" onclick="jumpToQuestion(${idx})">${idx + 1}</button>`;
+      }).join("");
+    }
+
+    function renderActiveQuestion() {
+      const q = currentExam.questions[currentQuestionIdx];
+      if (!q) return;
+
+      document.getElementById('exam-q-counter').textContent = `Question ${currentQuestionIdx + 1} of ${currentExam.questions.length}`;
+      document.getElementById('exam-q-marks').textContent = `${q.marks || 2} Marks`;
+      document.getElementById('exam-q-statement').textContent = q.question;
+
+      const optsContainer = document.getElementById('exam-options-container');
+      const selected = studentAnswers[String(currentQuestionIdx)];
+
+      optsContainer.innerHTML = (q.options || []).map((opt, i) => {
+        const isSelected = (selected === i);
+        return `
+          <div class="exam-option-box ${isSelected ? 'selected' : ''}" onclick="selectExamOption(${i})">
+            <div class="option-letter">${String.fromCharCode(65 + i)}</div>
+            <div style="flex: 1; font-size: 0.95rem; color: var(--text-main);">${escapeHtml(opt)}</div>
+            ${isSelected ? '<i class="fa-solid fa-circle-check" style="color: var(--blue-500); font-size: 1.1rem;"></i>' : ''}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById('exam-prev-btn').disabled = (currentQuestionIdx === 0);
+      document.getElementById('exam-next-btn').textContent = (currentQuestionIdx === currentExam.questions.length - 1) ? "Review Summary" : "Next Question";
+
+      renderNavGrid();
+    }
+
+    function selectExamOption(optIdx) {
+      studentAnswers[String(currentQuestionIdx)] = optIdx;
+      renderActiveQuestion();
+    }
+
+    function nextQuestion() {
+      if (currentQuestionIdx < currentExam.questions.length - 1) {
+        currentQuestionIdx++;
+        renderActiveQuestion();
+      } else {
+        App.showToast("All questions reviewed. Click 'Submit Assessment' when ready!", "info");
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIdx > 0) {
+        currentQuestionIdx--;
+        renderActiveQuestion();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      currentQuestionIdx = idx;
+      renderActiveQuestion();
+    }
+
+    function confirmExitExam() {
+      if (confirm("Are you sure you want to exit? Your answers will not be recorded.")) {
+        clearInterval(examTimerInterval);
+        exitToPortal();
+      }
+    }
+
+    function exitToPortal() {
+      clearInterval(examTimerInterval);
+      document.getElementById('live-exam-view').style.display = 'none';
+      document.getElementById('exam-result-view').style.display = 'none';
+      document.getElementById('assessment-portal-view').style.display = 'block';
+      loadScheduledTests();
+    }
+
+    async function submitExam(isAuto = false) {
+      if (!isAuto) {
+        const answeredCount = Object.keys(studentAnswers).length;
+        const total = currentExam.questions.length;
+        if (answeredCount < total) {
+          if (!confirm(`You have answered ${answeredCount} of ${total} questions. Are you sure you want to submit now?`)) {
+            return;
+          }
+        } else {
+          if (!confirm("Are you ready to submit your assessment for scoring?")) {
+            return;
+          }
+        }
+      }
+
+      clearInterval(examTimerInterval);
+      const timeSpentSecs = Math.max(1, Math.floor((Date.now() - examStartTime) / 1000));
+
+      if (currentExam.is_official) {
+        try {
+          App.showToast("Grading your assessment with server engine...", "info");
+          const res = await API.post(`/tests/${currentExam.id}/submit`, {
+            answers: studentAnswers,
+            time_spent_seconds: timeSpentSecs
+          });
+
+          if (!res.success) throw new Error(res.message);
+
+          displayExamResults(res.data.result);
+        } catch (err) {
+          console.error("Submission error:", err);
+          App.showToast("Failed to submit assessment: " + err.message, "error");
+        }
+      } else {
+        // Practice quiz local evaluation
+        let earned = 0;
+        let totalMarks = 0;
+        const breakdown = [];
+
+        currentExam.questions.forEach((q, idx) => {
+          const marks = q.marks || 2;
+          totalMarks += marks;
+          const chosen = studentAnswers[String(idx)];
+          const isCorrect = (chosen === q.correct_option);
+          if (isCorrect) earned += marks;
+
+          breakdown.append({
+            question: q.question,
+            options: q.options,
+            selected_option: chosen,
+            correct_option: q.correct_option,
+            is_correct: isCorrect,
+            marks_awarded: isCorrect ? marks : 0,
+            marks_possible: marks,
+            explanation: q.explanation
+          });
+        });
+
+        const pct = Math.round((earned / totalMarks) * 100);
+        displayExamResults({
+          test_title: currentExam.title,
+          score: earned,
+          total_marks: totalMarks,
+          percentage: pct,
+          passed: pct >= currentExam.passing_percentage,
+          breakdown: breakdown
+        });
+      }
+    }
+
+    function displayExamResults(result) {
+      document.getElementById('live-exam-view').style.display = 'none';
+      document.getElementById('assessment-portal-view').style.display = 'none';
+      document.getElementById('exam-result-view').style.display = 'block';
+
+      document.getElementById('result-test-name').textContent = result.test_title;
+      document.getElementById('result-score-val').textContent = `${result.score} / ${result.total_marks}`;
+      document.getElementById('result-pct-val').textContent = `${result.percentage}%`;
+
+      const passed = result.passed;
+      document.getElementById('result-badge-val').textContent = passed ? "PASSED" : "NEEDS WORK";
+      document.getElementById('result-badge-val').style.color = passed ? "#10b981" : "#ef4444";
+      document.getElementById('result-status-title').textContent = passed ? "Assessment Successfully Cleared! 🎉" : "Assessment Completed";
+      document.getElementById('result-icon-box').innerHTML = passed ? '<i class="fa-solid fa-trophy" style="color: #10b981;"></i>' : '<i class="fa-solid fa-clipboard-check" style="color: var(--blue-500);"></i>';
+
+      // Render solutions breakdown
+      const list = document.getElementById('breakdown-items-list');
+      if (result.breakdown && result.breakdown.length > 0) {
+        list.innerHTML = result.breakdown.map((b, idx) => `
+          <div style="background: var(--card-bg); border: 1.5px solid ${b.is_correct ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}; border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-weight: 700; font-size: 0.88rem; color: var(--text-main);">Question #${idx + 1}</span>
+              <span class="badge ${b.is_correct ? 'badge-emerald' : 'badge-rose'}" style="font-weight: 700;">
+                ${b.is_correct ? `+${b.marks_awarded} Marks` : `0 / ${b.marks_possible} Marks`}
+              </span>
+            </div>
+            <div style="font-weight: 600; font-size: 1rem; color: var(--text-main); margin-bottom: 12px;">${escapeHtml(b.question)}</div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;">
+              ${(b.options || []).map((opt, oIdx) => {
+                const isSelected = (b.selected_option === oIdx);
+                const isCorrectKey = (b.correct_option === oIdx);
+                let optBorder = 'var(--card-border)';
+                let optBg = 'var(--bg-main)';
+                let tag = '';
+
+                if (isCorrectKey) {
+                  optBorder = '#10b981';
+                  optBg = 'rgba(16, 185, 129, 0.1)';
+                  tag = ' <span class="badge badge-emerald" style="font-size: 0.7rem; margin-left: 6px;"><i class="fa-solid fa-check"></i> Correct Answer</span>';
+                } else if (isSelected && !b.is_correct) {
+                  optBorder = '#ef4444';
+                  optBg = 'rgba(239, 68, 68, 0.1)';
+                  tag = ' <span class="badge badge-rose" style="font-size: 0.7rem; margin-left: 6px;"><i class="fa-solid fa-xmark"></i> Your Selection</span>';
+                }
+
+                return `
+                  <div style="padding: 10px 14px; border: 1.5px solid ${optBorder}; background: ${optBg}; border-radius: var(--radius-sm); font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between;">
+                    <div><strong>${String.fromCharCode(65 + oIdx)}.</strong> ${escapeHtml(opt)}</div>
+                    <div>${tag}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            ${b.explanation ? `
+              <div style="background: rgba(29, 114, 254, 0.05); border-left: 3px solid var(--blue-500); padding: 8px 12px; font-size: 0.82rem; color: var(--text-muted); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                <strong>Explanation:</strong> ${escapeHtml(b.explanation)}
+              </div>
+            ` : ''}
+          </div>
+        `).join("");
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleDetailedBreakdown() {
+      const container = document.getElementById('result-breakdown-container');
+      container.style.display = container.style.display === 'none' ? 'block' : 'none';
+      if (container.style.display === 'block') {
+        container.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    async function loadStudentHistory() {
+      const tbody = document.getElementById('student-history-tbody');
+      if (!tbody) return;
+
+      try {
+        const res = await API.get('/tests/student/history');
+        if (!res.success) throw new Error(res.message);
+
+        const history = res.data.history || [];
+        if (history.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 28px;">You haven't completed any assessments yet. Choose an assessment above to get started!</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = history.map(h => {
+          const dateStr = h.submitted_at ? new Date(h.submitted_at).toLocaleDateString(undefined, {
+            month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit"
+          }) : "N/A";
+          const mins = Math.floor((h.time_spent_seconds || 0) / 60);
+          const secs = (h.time_spent_seconds || 0) % 60;
+          const timeStr = `${mins}m ${secs}s`;
+
+          return `
+            <tr>
+              <td style="font-weight: 700; color: var(--text-main);">${escapeHtml(h.test_title || 'Assessment')}</td>
+              <td><span class="badge" style="background: rgba(29, 114, 254, 0.08); color: var(--blue-500);">${h.category || 'General'}</span></td>
+              <td style="font-weight: 800; font-size: 0.95rem;">${h.score} / ${h.total_marks}</td>
+              <td style="font-weight: 700; color: ${h.percentage >= 60 ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">${h.percentage}%</td>
+              <td>
+                <span class="badge ${h.passed ? 'badge-emerald' : 'badge-rose'}" style="font-weight: 700;">
+                  ${h.passed ? '<i class="fa-solid fa-check"></i> Passed' : '<i class="fa-solid fa-xmark"></i> Needs Work'}
+                </span>
+              </td>
+              <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted);">${timeStr}</td>
+              <td style="font-size: 0.78rem; color: var(--text-dim);">${dateStr}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error("Failed to load history:", err);
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--accent-rose); padding: 24px;">Failed to load history: ${err.message}</td></tr>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const student = await Auth.requireStudent();
+      if (!student) return;
+
+      Auth.renderNavigation("student", "mock-tests");
+      Auth.updateSidebarUI(student);
+      Auth.setupHeaderProfileDropdown();
+      Auth.setupMobileDrawer();
+      Auth.revealPage();
+
+      loadScheduledTests();
+    });
+  </script>
+</body>
+</html>

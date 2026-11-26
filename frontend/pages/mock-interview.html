@@ -1,0 +1,197 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Mock Interview & Career Chatbot — HireReady</title>
+  <meta name="description" content="AI-guided video interview simulator with STAR method scoring and real-time career chatbot coach.">
+
+  <style>
+    #auth-cloak {
+      position: fixed; inset: 0; background: #070913; z-index: 99999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'Inter', system-ui, sans-serif; color: #94a3b8;
+    }
+    .cloak-spinner {
+      width: 44px; height: 44px; border: 3px solid rgba(14, 165, 233, 0.2);
+      border-top-color: #0ea5e9; border-radius: 50%;
+      animation: cloakSpin 0.75s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes cloakSpin { to { transform: rotate(360deg); } }
+  </style>
+  <div id="auth-cloak">
+    <div class="cloak-spinner"></div>
+    <div style="font-size: 0.9rem; letter-spacing: 0.04em;">Verifying authorization...</div>
+  </div>
+
+  <link rel="stylesheet" href="../css/main.css?v=3.2">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.2">
+  <link rel="stylesheet" href="../css/student.css?v=3.2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-container">
+    <aside class="app-sidebar" id="app-sidebar">
+      <!-- Populated dynamically via Auth.renderNavigation('student', 'interview') -->
+    </aside>
+
+    <main class="app-main">
+      <header class="top-nav">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div style="font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-video" style="color: var(--accent-cyan);"></i>
+            <span>AI Mock Interview Simulator</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+
+          <div class="header-profile-capsule" id="header-user-capsule" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+            <img class="header-avatar" id="header-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Profile">
+            <div class="header-user-meta">
+              <span class="header-user-name" id="header-user-name">Loading...</span>
+              <span class="header-user-role" id="header-user-role">Student</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim); margin-left: 4px;"></i>
+            
+            <div class="header-dropdown-menu" id="header-dropdown-menu"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-viewport" style="padding: 24px;">
+        <div class="page-header" style="margin-bottom: 24px;">
+          <div>
+            <h2 class="page-title">AI Video Mock Interview Simulator & Career Coach</h2>
+            <p class="page-subtitle">Practice live behavioral and technical interview questions with instant AI feedback</p>
+          </div>
+        </div>
+
+        <!-- Video Simulation Row -->
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; margin-bottom: 32px;">
+          <div>
+            <div class="glass-card" style="position: relative; height: 380px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #050811; border-radius: var(--radius-md);">
+              <div style="text-align: center; color: var(--text-muted);" id="webcam-placeholder">
+                <i class="fa-solid fa-video-slash" style="font-size: 3.5rem; margin-bottom: 14px; display: block; color: var(--text-dim);"></i>
+                <p style="font-size: 1rem; margin-bottom: 6px;">Simulator Camera Ready</p>
+                <p style="font-size: 0.8rem; color: var(--text-dim);">Click below to start video practice simulation</p>
+              </div>
+              <video id="webcam-sim-video" autoplay loop muted style="display: none; width: 100%; height: 100%; object-fit: cover;" src="https://assets.mixkit.co/videos/preview/mixkit-man-holding-a-video-call-with-his-laptop-41544-large.mp4"></video>
+
+              <div style="position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center;">
+                <span class="badge badge-rose" id="rec-badge" style="display: none;"><i class="fa-solid fa-circle"></i> REC LIVE</span>
+                <div id="interview-waveform" style="display: none; gap: 4px; align-items: center;">
+                  <div style="width: 4px; height: 16px; background: var(--accent-cyan); border-radius: 2px;"></div>
+                  <div style="width: 4px; height: 26px; background: var(--accent-cyan); border-radius: 2px;"></div>
+                  <div style="width: 4px; height: 12px; background: var(--accent-cyan); border-radius: 2px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 18px; display: flex; gap: 12px; justify-content: center;">
+              <button class="btn btn-primary" id="start-interview-btn" onclick="startInterview()"><i class="fa-solid fa-play"></i> Start AI Interview</button>
+              <button class="btn btn-secondary" id="stop-interview-btn" onclick="stopInterview()" style="display: none;"><i class="fa-solid fa-stop"></i> Finish & View Evaluation</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="glass-card" style="padding: 24px; height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <span class="badge badge-cyan">Google / Amazon Tier Question</span>
+                <h3 id="current-question-title" style="margin: 14px 0; font-size: 1.15rem; line-height: 1.4;">Tell me about a time you handled a critical technical disagreement on a production system.</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">Structure your response using the <strong>STAR</strong> framework: <em>Situation, Task, Action, and Measurable Result</em>.</p>
+                
+                <div style="padding: 14px; background: rgba(0,0,0,0.25); border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 16px;">
+                  <strong style="color: var(--text-main);">Required Rubric Criteria:</strong>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                    <span class="badge badge-indigo">STAR Method</span>
+                    <span class="badge badge-indigo">Data-Driven Rationale</span>
+                    <span class="badge badge-indigo">Consensus Building</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="border-top: 1px solid var(--card-border); pt-3; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.8rem; color: var(--text-dim);">Practice Round 1 of 5</span>
+                <button class="btn btn-secondary btn-sm" onclick="nextInterviewQuestion()"><i class="fa-solid fa-shuffle"></i> Next Question</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Career Coach Chatbot Section -->
+        <div class="page-header" style="margin-bottom: 16px;">
+          <div>
+            <h3 style="font-size: 1.25rem; font-weight: 700;"><i class="fa-solid fa-robot" style="color: var(--accent-indigo); margin-right: 8px;"></i> AI Career Coach & Interview Assistant (HireBot)</h3>
+            <p class="page-subtitle">Ask questions about interview answers, salary negotiation, or technical framing</p>
+          </div>
+        </div>
+
+        <div class="glass-card" style="display: flex; flex-direction: column; height: 420px; border-radius: var(--radius-md);">
+          <div id="chat-messages-box" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+            <div class="chat-bubble ai" style="padding: 12px 18px; background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); border-radius: 12px; align-self: flex-start; max-width: 80%; line-height: 1.5;">
+              Hello! I am your HireReady AI Career Coach. Ask me how to frame your STAR answers, how to negotiate compensation, or how to tackle difficult system design questions!
+            </div>
+          </div>
+
+          <div style="padding: 14px 18px; border-top: 1px solid var(--card-border); display: flex; gap: 10px; background: rgba(0,0,0,0.15);">
+            <input type="text" class="form-control" id="chat-user-input" placeholder="Ask career coach a question (e.g. How do I explain a resume gap?)..." onkeypress="if(event.key==='Enter') sendChat()">
+            <button class="btn btn-primary" onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const interviewQuestions = [
+      "Tell me about a time you handled a critical technical disagreement on a production system.",
+      "Describe a project where you had to quickly learn an unfamiliar technology stack under tight deadlines.",
+      "Give an example of how you identified a major performance bottleneck and optimized it.",
+      "How do you prioritize technical debt versus shipping new product features?",
+      "Tell me about an instance where a release failed in production. How did you diagnose and remediate it?"
+    ];
+    let currentQIdx = 0;
+
+    function nextInterviewQuestion() {
+      currentQIdx = (currentQIdx + 1) % interviewQuestions.length;
+      document.getElementById("current-question-title").textContent = interviewQuestions[currentQIdx];
+      App.showToast("New interview question loaded.", "info");
+    }
+
+    function startInterview() {
+      App.startMockInterview();
+    }
+
+    function stopInterview() {
+      App.stopMockInterview();
+    }
+
+    function sendChat() {
+      App.sendChatMessage();
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const student = await Auth.requireStudent();
+      if (!student) return;
+
+      Auth.renderNavigation("student", "interview");
+      Auth.updateSidebarUI(student);
+      Auth.setupHeaderProfileDropdown();
+      Auth.setupMobileDrawer();
+      Auth.revealPage();
+    });
+  </script>
+</body>
+</html>

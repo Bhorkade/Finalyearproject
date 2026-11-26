@@ -1,0 +1,347 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Materials CMS - HireReady</title>
+  <meta name="description" content="Owner CMS portal for uploading, managing, and distributing study materials, cheatsheets, and documents to students.">
+  
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/owner.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .upload-dropzone {
+      border: 2px dashed var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 30px 20px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+      transition: var(--transition-fast);
+      position: relative;
+    }
+    .upload-dropzone:hover, .upload-dropzone.dragover {
+      border-color: var(--accent-blue);
+      background: rgba(37, 99, 235, 0.05);
+    }
+    .upload-dropzone input[type="file"] {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .file-type-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+    .icon-pdf { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .icon-doc { background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .icon-zip { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .icon-other { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+    
+    .tab-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-chip {
+      padding: 7px 16px;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition-fast);
+    }
+    .tab-chip:hover {
+      color: var(--text-main);
+      border-color: var(--accent-blue);
+    }
+    .tab-chip.active {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+      font-weight: 600;
+    }
+  </style>
+  <style id="auth-cloak">body { display: none !important; }</style>
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <a href="../index.html" class="logo-container" style="text-decoration: none; gap: 8px; display: flex; align-items: center;">
+            <img src="../assets/images/logo-transparent.png" class="brand-logo-img light-logo" alt="HireReady">
+            <img src="../assets/images/logo-dark.png" class="brand-logo-img dark-logo" alt="HireReady">
+            <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid rgba(245, 158, 11, 0.3);">Admin</span>
+          </a>
+        <button class="action-icon-btn d-lg-none" id="close-sidebar-btn" aria-label="Close sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-group-title">Administration</div>
+        <a class="nav-item" href="owner-dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a class="nav-item" href="students.html"><i class="fa-solid fa-users"></i> Students</a>
+        <a class="nav-item" href="course-management.html"><i class="fa-solid fa-book-bookmark"></i> Courses</a>
+        <a class="nav-item active" href="study-materials.html"><i class="fa-solid fa-file-arrow-up"></i> Study Materials</a>
+        <a class="nav-item" href="login-history.html"><i class="fa-solid fa-clock-rotate-left"></i> Login History</a>
+        <a class="nav-item" href="owner-dashboard.html#activity-section"><i class="fa-solid fa-bolt"></i> Activity</a>
+
+        <div class="menu-group-title">Account</div>
+        <a class="nav-item" href="profile.html"><i class="fa-solid fa-user-gear"></i> Profile</a>
+        <a class="nav-item" href="#" onclick="Auth.logout(); return false;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+
+      <div class="sidebar-user" id="sidebar-user-capsule">
+        <img id="user-avatar-mini" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Avatar">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name-mini">HireReady Owner</div>
+          <div class="sidebar-user-role" id="user-role-mini">Platform Owner</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="app-main">
+
+      <!-- Top Nav -->
+      <header class="top-nav">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <span class="badge badge-amber"><i class="fa-solid fa-shield-halved"></i> Owner Content Control</span>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn btn-primary btn-sm" onclick="OwnerMaterials.openUploadModal()">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload Material
+          </button>
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+          
+          <!-- Interactive Header Profile Dropdown -->
+          <div class="header-profile-capsule" id="header-user-capsule" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+            <img class="header-avatar" id="header-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Profile">
+            <div class="header-user-meta">
+              <span class="header-user-name" id="header-user-name">Owner</span>
+              <span class="header-user-role" id="header-user-role">Platform Owner</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim); margin-left: 4px;"></i>
+            
+            <div class="header-dropdown-menu" id="header-dropdown-menu"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Viewport -->
+      <div class="content-viewport">
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Study Materials & Notes Management</h1>
+            <p class="page-subtitle">Upload PDFs, cheatsheets, and reference documents visible to students across all learning pathways</p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <a href="materials.html" target="_blank" class="btn btn-secondary btn-sm" title="Preview Student View">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Student View
+            </a>
+            <button class="btn btn-primary" onclick="OwnerMaterials.openUploadModal()">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Upload New Material
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Stats Cards -->
+        <div class="stats-grid" style="margin-bottom: 24px;">
+          <div class="glass-card stat-card">
+            <div class="stat-icon" style="color: var(--accent-blue); background: rgba(59, 130, 246, 0.12);">
+              <i class="fa-solid fa-file-pdf"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="stat-total-materials">0</div>
+              <div class="stat-label">Total Documents</div>
+              <div class="stat-subtext"><i class="fa-solid fa-layer-group"></i> Active Study Guides</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon" style="color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12);">
+              <i class="fa-solid fa-download"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="stat-total-downloads">0</div>
+              <div class="stat-label">Student Downloads</div>
+              <div class="stat-subtext"><i class="fa-solid fa-chart-line"></i> Total Read / Download Events</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon" style="color: var(--accent-amber); background: rgba(245, 158, 11, 0.12);">
+              <i class="fa-solid fa-tags"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="stat-categories-count">0</div>
+              <div class="stat-label">Subject Tracks</div>
+              <div class="stat-subtext"><i class="fa-solid fa-check-circle"></i> Categorized Areas</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="table-toolbar" style="margin-bottom: 16px;">
+          <div class="tab-chips" id="category-filter-chips">
+            <button class="tab-chip active" data-category="All">All Topics</button>
+            <button class="tab-chip" data-category="Algorithms & DSA">Algorithms & DSA</button>
+            <button class="tab-chip" data-category="System Design">System Design</button>
+            <button class="tab-chip" data-category="Development">Development</button>
+            <button class="tab-chip" data-category="AI & ML">AI & ML</button>
+            <button class="tab-chip" data-category="Interview Cheatsheets">Interview Cheatsheets</button>
+          </div>
+
+          <div class="search-bar" style="max-width: 340px;">
+            <i class="fa-solid fa-magnifying-glass" style="color: var(--text-dim);"></i>
+            <input type="text" id="material-search-input" placeholder="Search by title, tag, or file...">
+          </div>
+        </div>
+
+        <!-- Materials Table Card -->
+        <div class="glass-card" style="padding: 24px;">
+          <div style="overflow-x: auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Study Document</th>
+                  <th>Category</th>
+                  <th>Linked Course</th>
+                  <th>File Info</th>
+                  <th>Downloads</th>
+                  <th>Visibility</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="materials-table-tbody">
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-dim);">
+                    <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 1.6rem; color: var(--accent-blue); margin-bottom: 10px; display: block;"></i>
+                    Loading study materials...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /.content-viewport -->
+    </main>
+  </div>
+
+  <!-- Upload / Edit Material Modal -->
+  <div class="modal-overlay" id="material-form-modal">
+    <div class="modal-content" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3 id="material-modal-title"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-blue); margin-right: 8px;"></i> Upload Study Material</h3>
+        <button class="action-icon-btn" onclick="OwnerMaterials.closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="material-upload-form" onsubmit="OwnerMaterials.handleSubmit(event)">
+        <input type="hidden" id="mat-id" value="">
+
+        <!-- File Upload Drag & Drop Area (Shown only when uploading new file) -->
+        <div class="form-group" id="file-dropzone-group">
+          <label style="display: block; margin-bottom: 6px; font-weight: 600;">Attach Document / Cheatsheet <span style="color: var(--accent-rose);">*</span></label>
+          <div class="upload-dropzone" id="upload-dropzone">
+            <input type="file" id="mat-file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.zip,.rar,.md,.epub">
+            <i class="fa-solid fa-file-arrow-up" style="font-size: 2.2rem; color: var(--accent-blue); margin-bottom: 10px; display: block;"></i>
+            <div style="font-weight: 600; color: var(--text-main); font-size: 0.95rem;" id="dropzone-label">
+              Click or drag file here to upload
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 4px;">
+              Supports PDF, Word (DOCX), PPT, Markdown, Code ZIP up to 50MB
+            </div>
+            <div id="selected-file-badge" style="display: none; margin-top: 10px;">
+              <span class="badge badge-emerald" id="selected-file-name">filename.pdf</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="mat-title">Document Title <span style="color: var(--accent-rose);">*</span></label>
+          <input type="text" id="mat-title" class="form-control" placeholder="e.g. Complete System Design Blueprint 2026" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="mat-category">Subject Category <span style="color: var(--accent-rose);">*</span></label>
+            <select id="mat-category" class="form-control" required>
+              <option value="Algorithms & DSA">Algorithms & DSA</option>
+              <option value="System Design">System Design</option>
+              <option value="Development">Development</option>
+              <option value="AI & ML">AI & ML</option>
+              <option value="DevOps & Cloud">DevOps & Cloud</option>
+              <option value="Interview Cheatsheets">Interview Cheatsheets</option>
+              <option value="General">General Reference</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="mat-course">Link to Course (Optional)</label>
+            <select id="mat-course" class="form-control">
+              <option value="">-- General / No Specific Course --</option>
+              <!-- Loaded dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="mat-description">Description / Notes</label>
+          <textarea id="mat-description" class="form-control" rows="3" placeholder="Brief summary of topics covered in this study document..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="mat-tags">Search Tags (Comma separated)</label>
+          <input type="text" id="mat-tags" class="form-control" placeholder="e.g. DSA, Trees, LeetCode, FAANG">
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 8px;">
+          <input type="checkbox" id="mat-is-published" checked style="width: 18px; height: 18px; accent-color: var(--accent-blue); cursor: pointer;">
+          <label for="mat-is-published" style="cursor: pointer; font-size: 0.9rem; margin-bottom: 0;">
+            <strong>Publish immediately</strong> — Make this material accessible to students immediately
+          </label>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+          <button type="button" class="btn btn-secondary" onclick="OwnerMaterials.closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-material-btn">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload Document
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/owner-materials.js"></script>
+</body>
+</html>

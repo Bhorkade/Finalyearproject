@@ -1,0 +1,1266 @@
+/* ==========================================================================
+   HireReady - Professional Resume Builder Stylesheet (resume-builder.css)
+   Includes 12 Distinct Resume Templates, Form Controls, and Print Engine
+   ========================================================================== */
+
+/* --- Container & Workspace Layout --- */
+.rb-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.rb-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  backdrop-filter: blur(12px);
+}
+
+.rb-bar-left, .rb-bar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.rb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(37, 99, 235, 0.15);
+  color: var(--blue-400);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.rb-save-status {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- Prominent Resume Format Selector Ribbon --- */
+.rb-format-ribbon {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  backdrop-filter: blur(12px);
+}
+
+.rb-format-ribbon-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rb-format-ribbon-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rb-format-ribbon-title i {
+  color: var(--blue-500);
+}
+
+.rb-format-active-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--blue-400);
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+}
+
+.rb-format-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rb-format-pill {
+  flex: 1;
+  min-width: 140px;
+  background: rgba(15, 34, 61, 0.7);
+  border: 1.5px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  text-align: left;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.rb-format-pill:hover {
+  border-color: var(--blue-400);
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--text-main);
+  transform: translateY(-2px);
+}
+
+.rb-format-pill.active {
+  border-color: var(--blue-500);
+  background: rgba(37, 99, 235, 0.18);
+  box-shadow: 0 0 14px rgba(37, 99, 235, 0.35);
+  color: #ffffff;
+}
+
+.rb-format-pill i {
+  font-size: 1.25rem;
+  color: var(--blue-400);
+  flex-shrink: 0;
+}
+
+.rb-format-pill.active i {
+  color: #60a5fa;
+}
+
+.rb-format-pill .pill-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rb-format-pill .pill-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.rb-format-pill .pill-sub {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.rb-format-pill.active .pill-sub {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.rb-format-pill.rb-pill-more {
+  background: rgba(255, 255, 255, 0.04);
+  border-style: dashed;
+}
+
+/* Export Dropdown Group */
+.rb-export-dropdown-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.rb-export-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: var(--navy-900, #0a192f);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  min-width: 220px;
+  z-index: 100;
+  padding: 6px;
+  backdrop-filter: blur(16px);
+}
+
+.rb-export-menu.show {
+  display: block;
+}
+
+.rb-export-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  color: var(--text-main);
+  font-size: 0.84rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+
+.rb-export-item:hover {
+  background: rgba(37, 99, 235, 0.18);
+  color: #ffffff;
+}
+
+.rb-export-item i {
+  font-size: 1rem;
+  width: 18px;
+  text-align: center;
+}
+
+.rb-export-divider {
+  height: 1px;
+  background: var(--card-border);
+  margin: 4px 0;
+}
+
+/* Customization Settings Bar */
+.rb-customizer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  background: rgba(15, 34, 61, 0.6);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+}
+
+.rb-control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rb-control-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.rb-select {
+  background: var(--navy-950);
+  color: var(--text-main);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+.rb-select:focus {
+  border-color: var(--blue-500);
+}
+
+.rb-color-palette {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rb-color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.rb-color-swatch:hover {
+  transform: scale(1.15);
+}
+
+.rb-color-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+  transform: scale(1.12);
+}
+
+/* Main Two-Column Grid */
+.rb-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .rb-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Left Column: Form Editor --- */
+.rb-editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Form Section Accordion Card */
+.rb-section-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: var(--transition-normal);
+}
+
+.rb-section-card:hover {
+  border-color: var(--card-hover-border);
+}
+
+.rb-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  user-select: none;
+}
+
+.rb-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.rb-section-title i {
+  color: var(--blue-400);
+  font-size: 1rem;
+}
+
+.rb-section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rb-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  transition: var(--transition-fast);
+}
+
+.rb-icon-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rb-section-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--card-border);
+}
+
+.rb-section-card.collapsed .rb-section-body {
+  display: none;
+}
+
+.rb-section-card.collapsed .rb-collapse-icon {
+  transform: rotate(-90deg);
+}
+
+.rb-collapse-icon {
+  transition: transform 0.2s ease;
+}
+
+/* Dynamic List Items (Experience, Education, Projects, etc.) */
+.rb-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rb-item-entry {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rb-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.rb-item-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--blue-400);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.rb-btn-delete-item {
+  color: var(--accent-rose);
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.rb-btn-delete-item:hover {
+  background: var(--accent-rose);
+  color: #ffffff;
+}
+
+.rb-add-item-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px dashed rgba(59, 130, 246, 0.4);
+  border-radius: var(--radius-sm);
+  color: var(--blue-400);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.rb-add-item-btn:hover {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: var(--blue-400);
+  color: #ffffff;
+}
+
+/* --- Right Column: Live Resume Preview --- */
+.rb-preview-column {
+  position: sticky;
+  top: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rb-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+}
+
+.rb-preview-viewport {
+  background: #060d17;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+/* --- The A4 Resume Paper Sheet --- */
+.resume-paper {
+  --resume-primary: #1e3a8a;
+  --resume-font: 'Plus Jakarta Sans', sans-serif;
+  --resume-size: 13.5px;
+  --resume-spacing: 14px;
+
+  background: #ffffff;
+  color: #1e293b;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 16mm 18mm;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.2);
+  font-family: var(--resume-font);
+  font-size: var(--resume-size);
+  line-height: 1.5;
+  box-sizing: border-box;
+  transform-origin: top center;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+/* Spacing variations */
+.resume-paper.spacing-compact {
+  --resume-spacing: 10px;
+  padding: 12mm 14mm;
+  line-height: 1.38;
+}
+.resume-paper.spacing-relaxed {
+  --resume-spacing: 18px;
+  padding: 20mm 22mm;
+  line-height: 1.62;
+}
+
+/* Font variations */
+.resume-paper.font-inter { --resume-font: 'Inter', sans-serif; }
+.resume-paper.font-jakarta { --resume-font: 'Plus Jakarta Sans', sans-serif; }
+.resume-paper.font-roboto { --resume-font: 'Roboto', sans-serif; }
+.resume-paper.font-serif { --resume-font: 'Merriweather', Georgia, serif; }
+.resume-paper.font-mono { --resume-font: 'JetBrains Mono', monospace; }
+
+/* Size variations */
+.resume-paper.size-compact { --resume-size: 12px; }
+.resume-paper.size-normal { --resume-size: 13.5px; }
+.resume-paper.size-spacious { --resume-size: 15px; }
+
+/* Common paper element classes */
+.rp-section {
+  margin-bottom: var(--resume-spacing);
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.rp-sec-title {
+  font-size: 1.05em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--resume-primary);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rp-entry {
+  margin-bottom: 10px;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.rp-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 700;
+  font-size: 0.98em;
+  color: #0f172a;
+}
+
+.rp-entry-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.9em;
+  color: #475569;
+  margin-bottom: 4px;
+}
+
+.rp-bullets {
+  margin-left: 18px;
+  font-size: 0.92em;
+  color: #334155;
+  margin-top: 3px;
+}
+
+.rp-bullets li {
+  margin-bottom: 2px;
+}
+
+.rp-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.rp-tag {
+  background: #f1f5f9;
+  color: #1e293b;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   THE 12 DISTINCT RESUME TEMPLATE DESIGNS
+   ========================================================================== */
+
+/* 1. MODERN PROFESSIONAL */
+.resume-paper.tpl-modern {
+  border-top: 6px solid var(--resume-primary);
+}
+.resume-paper.tpl-modern .rp-header {
+  border-bottom: 1.5px solid #e2e8f0;
+  padding-bottom: 12px;
+  margin-bottom: var(--resume-spacing);
+}
+.resume-paper.tpl-modern .rp-name {
+  font-size: 1.85em;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+.resume-paper.tpl-modern .rp-title {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: var(--resume-primary);
+  margin-top: 2px;
+}
+.resume-paper.tpl-modern .rp-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.85em;
+  color: #64748b;
+  margin-top: 8px;
+}
+.resume-paper.tpl-modern .rp-sec-title {
+  border-bottom: 2px solid var(--resume-primary);
+  padding-bottom: 3px;
+}
+
+/* 2. ATS-FRIENDLY (Monochrome, Single-column, No icons, No tables, Max readability) */
+.resume-paper.tpl-ats {
+  color: #000000;
+  border: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+.resume-paper.tpl-ats .rp-header {
+  text-align: center;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 10px;
+  margin-bottom: var(--resume-spacing);
+}
+.resume-paper.tpl-ats .rp-name {
+  font-size: 1.7em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #000000;
+}
+.resume-paper.tpl-ats .rp-title {
+  font-size: 1.05em;
+  font-weight: 600;
+  color: #222222;
+  margin-top: 2px;
+}
+.resume-paper.tpl-ats .rp-contact {
+  font-size: 0.88em;
+  color: #333333;
+  margin-top: 6px;
+  display: block;
+}
+.resume-paper.tpl-ats .rp-sec-title {
+  color: #000000;
+  border-bottom: 1px solid #000000;
+  font-size: 1em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding-bottom: 2px;
+  margin-top: 6px;
+}
+.resume-paper.tpl-ats .rp-tag {
+  background: transparent;
+  padding: 0;
+  border: none;
+  font-weight: 600;
+}
+.resume-paper.tpl-ats .rp-tag::after {
+  content: " • ";
+}
+.resume-paper.tpl-ats .rp-tag:last-child::after {
+  content: "";
+}
+
+/* 3. MINIMAL CLEAN (Nordic whitespace, hairline dividers, subtle letter spacing) */
+.resume-paper.tpl-minimal {
+  color: #1e293b;
+}
+.resume-paper.tpl-minimal .rp-header {
+  margin-bottom: calc(var(--resume-spacing) * 1.2);
+}
+.resume-paper.tpl-minimal .rp-name {
+  font-size: 1.9em;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: #0f172a;
+}
+.resume-paper.tpl-minimal .rp-name strong {
+  font-weight: 700;
+}
+.resume-paper.tpl-minimal .rp-title {
+  font-size: 0.95em;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #64748b;
+  margin-top: 4px;
+}
+.resume-paper.tpl-minimal .rp-contact {
+  font-size: 0.82em;
+  color: #94a3b8;
+  margin-top: 8px;
+  display: flex;
+  gap: 14px;
+}
+.resume-paper.tpl-minimal .rp-sec-title {
+  font-size: 0.88em;
+  letter-spacing: 0.15em;
+  color: #475569;
+  border-bottom: 0.5px solid #e2e8f0;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+}
+
+/* 4. CLASSIC CORPORATE (Executive serif headers, double horizontal rules, traditional) */
+.resume-paper.tpl-classic {
+  font-family: 'Merriweather', Georgia, serif;
+}
+.resume-paper.tpl-classic .rp-header {
+  text-align: center;
+  border-bottom: 3px double #334155;
+  padding-bottom: 12px;
+  margin-bottom: var(--resume-spacing);
+}
+.resume-paper.tpl-classic .rp-name {
+  font-size: 1.8em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #0f172a;
+}
+.resume-paper.tpl-classic .rp-title {
+  font-style: italic;
+  font-size: 1.05em;
+  color: #475569;
+  margin-top: 2px;
+}
+.resume-paper.tpl-classic .rp-contact {
+  font-size: 0.85em;
+  color: #475569;
+  margin-top: 6px;
+}
+.resume-paper.tpl-classic .rp-sec-title {
+  border-bottom: 1px solid #334155;
+  font-size: 0.98em;
+  letter-spacing: 0.06em;
+  color: #0f172a;
+  padding-bottom: 2px;
+}
+
+/* 5. SOFTWARE DEVELOPER (Tech-focused, monospaced accents, skills matrix, repos) */
+.resume-paper.tpl-software {
+  border-left: 6px solid var(--resume-primary);
+}
+.resume-paper.tpl-software .rp-name {
+  font-size: 1.85em;
+  font-weight: 800;
+  color: #0f172a;
+}
+.resume-paper.tpl-software .rp-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95em;
+  color: var(--resume-primary);
+  font-weight: 600;
+}
+.resume-paper.tpl-software .rp-contact {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8em;
+  color: #475569;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+.resume-paper.tpl-software .rp-sec-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.92em;
+  color: var(--resume-primary);
+  background: #f8fafc;
+  padding: 4px 8px;
+  border-left: 3px solid var(--resume-primary);
+}
+.resume-paper.tpl-software .rp-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8em;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+/* 6. FULL STACK DEVELOPER (Frontend / Backend dual architecture, live URLs, stacks) */
+.resume-paper.tpl-fullstack .rp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--resume-primary);
+  padding-bottom: 12px;
+  margin-bottom: var(--resume-spacing);
+}
+.resume-paper.tpl-fullstack .rp-name {
+  font-size: 1.8em;
+  font-weight: 800;
+  color: #0f172a;
+}
+.resume-paper.tpl-fullstack .rp-title {
+  font-size: 1.05em;
+  color: var(--resume-primary);
+  font-weight: 600;
+}
+.resume-paper.tpl-fullstack .rp-contact {
+  text-align: right;
+  font-size: 0.84em;
+  color: #64748b;
+  line-height: 1.4;
+}
+.resume-paper.tpl-fullstack .rp-sec-title {
+  color: var(--resume-primary);
+  font-size: 0.98em;
+  border-bottom: 1px dashed #cbd5e1;
+  padding-bottom: 3px;
+}
+
+/* 7. DATA ANALYST (Metrics callouts, SQL/Python highlights, Business impact) */
+.resume-paper.tpl-data {
+  border-top: 4px solid var(--resume-primary);
+}
+.resume-paper.tpl-data .rp-name {
+  font-size: 1.85em;
+  font-weight: 800;
+  color: #0f172a;
+}
+.resume-paper.tpl-data .rp-title {
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--resume-primary);
+}
+.resume-paper.tpl-data .rp-sec-title {
+  background: rgba(37, 99, 235, 0.06);
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--resume-primary);
+}
+.resume-paper.tpl-data .rp-entry-header span:first-child {
+  color: #0f172a;
+  font-weight: 700;
+}
+.resume-paper.tpl-data .rp-bullets li strong {
+  color: var(--resume-primary);
+}
+
+/* 8. AI / ML ENGINEER (Model development, MLOps, benchmark stats, publications) */
+.resume-paper.tpl-aiml {
+  position: relative;
+}
+.resume-paper.tpl-aiml::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--resume-primary) 0%, #06b6d4 100%);
+}
+.resume-paper.tpl-aiml .rp-header {
+  margin-top: 6px;
+  margin-bottom: var(--resume-spacing);
+}
+.resume-paper.tpl-aiml .rp-name {
+  font-size: 1.85em;
+  font-weight: 800;
+  color: #0f172a;
+}
+.resume-paper.tpl-aiml .rp-title {
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--resume-primary);
+}
+.resume-paper.tpl-aiml .rp-sec-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 3px;
+}
+.resume-paper.tpl-aiml .rp-sec-title::before {
+  content: "◈";
+  color: var(--resume-primary);
+}
+
+/* 9. CREATIVE MODERN (Gradient banner card, initials avatar, vibrant badge pills) */
+.resume-paper.tpl-creative .rp-header {
+  background: linear-gradient(135deg, var(--resume-primary) 0%, #3b82f6 100%);
+  color: #ffffff;
+  padding: 18px 22px;
+  border-radius: 8px;
+  margin-bottom: var(--resume-spacing);
+}
+.resume-paper.tpl-creative .rp-name {
+  font-size: 1.9em;
+  font-weight: 800;
+  color: #ffffff;
+}
+.resume-paper.tpl-creative .rp-title {
+  font-size: 1.1em;
+  color: #e0e7ff;
+  font-weight: 500;
+}
+.resume-paper.tpl-creative .rp-contact {
+  font-size: 0.85em;
+  color: #f1f5f9;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+}
+.resume-paper.tpl-creative .rp-sec-title {
+  color: var(--resume-primary);
+  font-size: 1.02em;
+  border-bottom: 2px solid var(--resume-primary);
+  padding-bottom: 3px;
+}
+.resume-paper.tpl-creative .rp-tag {
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--resume-primary);
+  border-radius: 12px;
+  padding: 2px 10px;
+  font-weight: 600;
+}
+
+/* 10. ELEGANT PROFESSIONAL (Refined editorial typography, luxury palette, framed) */
+.resume-paper.tpl-elegant {
+  border: 1px solid #cbd5e1;
+  padding: 16mm 18mm;
+}
+.resume-paper.tpl-elegant .rp-header {
+  text-align: center;
+  margin-bottom: var(--resume-spacing);
+}
+.resume-paper.tpl-elegant .rp-name {
+  font-size: 2em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0f172a;
+}
+.resume-paper.tpl-elegant .rp-title {
+  font-size: 0.95em;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--resume-primary);
+  margin-top: 4px;
+}
+.resume-paper.tpl-elegant .rp-contact {
+  font-size: 0.82em;
+  color: #64748b;
+  margin-top: 6px;
+  letter-spacing: 0.04em;
+}
+.resume-paper.tpl-elegant .rp-sec-title {
+  text-align: center;
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+  padding: 4px 0;
+  letter-spacing: 0.12em;
+  color: #0f172a;
+  justify-content: center;
+}
+
+/* 11. FRESH GRADUATE (Education & academic projects at top, coursework, honors) */
+.resume-paper.tpl-graduate {
+  border-top: 5px solid var(--resume-primary);
+}
+.resume-paper.tpl-graduate .rp-name {
+  font-size: 1.85em;
+  font-weight: 800;
+  color: #0f172a;
+}
+.resume-paper.tpl-graduate .rp-title {
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--resume-primary);
+}
+.resume-paper.tpl-graduate .rp-sec-title {
+  color: var(--resume-primary);
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 2px;
+}
+.resume-paper.tpl-graduate .rp-highlight-box {
+  background: #f8fafc;
+  border-left: 3px solid var(--resume-primary);
+  padding: 8px 12px;
+  margin-top: 4px;
+  font-size: 0.88em;
+}
+
+/* 12. TWO-COLUMN PROFESSIONAL (32% left sidebar, 68% main content) */
+.resume-paper.tpl-twocolumn {
+  display: grid;
+  grid-template-columns: 62mm 1fr;
+  gap: 16mm;
+  padding: 14mm 16mm;
+}
+.resume-paper.tpl-twocolumn .rp-col-left {
+  border-right: 1px solid #e2e8f0;
+  padding-right: 12mm;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.resume-paper.tpl-twocolumn .rp-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.resume-paper.tpl-twocolumn .rp-name {
+  font-size: 1.6em;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+.resume-paper.tpl-twocolumn .rp-title {
+  font-size: 0.95em;
+  color: var(--resume-primary);
+  font-weight: 700;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+.resume-paper.tpl-twocolumn .rp-sec-title {
+  font-size: 0.92em;
+  border-bottom: 2px solid var(--resume-primary);
+  padding-bottom: 3px;
+}
+
+/* --- Template Selection Gallery Modal --- */
+.rb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 10, 20, 0.8);
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.rb-modal-backdrop.active {
+  display: flex;
+}
+
+.rb-modal-container {
+  background: var(--navy-900);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 960px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.rb-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.rb-modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.rb-template-card {
+  background: rgba(15, 34, 61, 0.7);
+  border: 2px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.rb-template-card:hover {
+  border-color: var(--blue-400);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.rb-template-card.active {
+  border-color: var(--blue-500);
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.rb-template-thumbnail {
+  height: 120px;
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  padding: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rb-tpl-thumb-line {
+  height: 4px;
+  border-radius: 2px;
+  background: #e2e8f0;
+}
+.rb-tpl-thumb-line.header { height: 8px; background: #0f172a; width: 60%; }
+.rb-tpl-thumb-line.sub { height: 5px; background: #3b82f6; width: 45%; }
+.rb-tpl-thumb-line.sec { height: 5px; background: #64748b; width: 35%; margin-top: 4px; }
+
+.rb-template-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.rb-template-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.rb-template-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--blue-400);
+}
+
+/* Fullscreen Preview Mode */
+body.rb-preview-fullscreen .app-sidebar,
+body.rb-preview-fullscreen .sidebar-backdrop,
+body.rb-preview-fullscreen .rb-editor-panel,
+body.rb-preview-fullscreen .rb-customizer-bar,
+body.rb-preview-fullscreen .page-header {
+  display: none !important;
+}
+
+body.rb-preview-fullscreen .rb-main-grid {
+  grid-template-columns: 1fr !important;
+}
+
+body.rb-preview-fullscreen .rb-preview-column {
+  position: static;
+  max-width: 230mm;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   PRINT ENGINE (@media print)
+   Generates pixel-perfect, crisp, vector selectable A4 PDF without blank pages
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide everything except the resume paper */
+  .app-sidebar,
+  .sidebar-backdrop,
+  .rb-top-bar,
+  .rb-customizer-bar,
+  .rb-editor-panel,
+  .rb-preview-toolbar,
+  .page-header,
+  .toast-container,
+  #theme-toggle-btn,
+  .rb-modal-backdrop,
+  header,
+  nav {
+    display: none !important;
+  }
+
+  .app-container,
+  .content-viewport,
+  #page-resume-builder,
+  .rb-container,
+  .rb-main-grid,
+  .rb-preview-column,
+  .rb-preview-viewport {
+    display: block !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  .resume-paper {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  .rp-section,
+  .rp-entry {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}

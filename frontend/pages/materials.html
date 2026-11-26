@@ -1,0 +1,273 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Materials & Technical Cheatsheets - HireReady</title>
+  <meta name="description" content="Download curated engineering roadmaps, system design guides, interview cheatsheets, and faculty notes.">
+  
+  <link rel="stylesheet" href="../css/main.css?v=3.2">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.2">
+  <link rel="stylesheet" href="../css/student.css?v=3.2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .filter-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .tab-chip {
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition-fast);
+    }
+    .tab-chip:hover {
+      color: var(--text-main);
+      border-color: var(--accent-blue);
+      background: var(--bg-card-hover);
+    }
+    .tab-chip.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    
+    .materials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .material-card {
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition-medium);
+      position: relative;
+      overflow: hidden;
+    }
+    .material-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-blue);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .material-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent-blue);
+      opacity: 0;
+      transition: var(--transition-fast);
+    }
+    .material-card:hover::before {
+      opacity: 1;
+    }
+
+    .material-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .file-badge-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .icon-pdf { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .icon-doc { background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .icon-zip { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .icon-other { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .material-card-body {
+      flex: 1;
+      margin-bottom: 20px;
+    }
+    .material-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .material-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .material-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .material-card-footer {
+      border-top: 1px solid var(--card-border);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .material-meta-info {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+  </style>
+  <style id="auth-cloak">body { display: none !important; }</style>
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <a href="../index.html" class="logo-container" style="text-decoration: none; gap: 8px;">
+            <img src="../assets/images/logo-transparent.png" class="brand-logo-img light-logo" alt="HireReady">
+            <img src="../assets/images/logo-dark.png" class="brand-logo-img dark-logo" alt="HireReady">
+          </a>
+        <button class="action-icon-btn d-lg-none" id="close-sidebar-btn" aria-label="Close sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-group-title">Learning & Prep</div>
+        <a class="nav-item" href="student-dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+        <a class="nav-item" href="student-dashboard.html#enrolled-courses-section"><i class="fa-solid fa-book-open-reader"></i> My Courses</a>
+        <a class="nav-item" href="courses.html"><i class="fa-solid fa-graduation-cap"></i> Courses</a>
+        <a class="nav-item active" href="materials.html"><i class="fa-solid fa-folder-open"></i> Study Materials</a>
+        <a class="nav-item" href="resume-builder.html"><i class="fa-solid fa-file-pen"></i> Resume Builder</a>
+        <a class="nav-item" href="mock-tests.html"><i class="fa-solid fa-list-check"></i> Mock Tests</a>
+        <a class="nav-item" href="mock-interview.html"><i class="fa-solid fa-video"></i> Interview Preparation</a>
+        <a class="nav-item" href="code-editor.html"><i class="fa-solid fa-code"></i> Code Editor</a>
+
+        <div class="menu-group-title">Account</div>
+        <a class="nav-item" href="profile.html"><i class="fa-solid fa-user-gear"></i> Profile</a>
+        <a class="nav-item" href="#" onclick="Auth.logout(); return false;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+
+      <div class="sidebar-user" id="sidebar-user-capsule">
+        <img id="user-avatar-mini" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Avatar">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name-mini">Student</div>
+          <div class="sidebar-user-role" id="user-role-mini">Candidate</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="app-main">
+
+      <!-- Top Nav -->
+      <header class="top-nav">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass" style="color: var(--text-dim);"></i>
+            <input type="text" id="materials-search-input" placeholder="Search guides, notes, cheatsheets, tags...">
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+          
+          <!-- Interactive Header Profile Dropdown -->
+          <div class="header-profile-capsule" id="header-user-capsule" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+            <img class="header-avatar" id="header-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Profile">
+            <div class="header-user-meta">
+              <span class="header-user-name" id="header-user-name">Candidate</span>
+              <span class="header-user-role" id="header-user-role">Student</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim); margin-left: 4px;"></i>
+            
+            <div class="header-dropdown-menu" id="header-dropdown-menu"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Viewport -->
+      <div class="content-viewport">
+
+        <!-- Welcome Banner -->
+        <div class="dash-banner" style="margin-bottom: 24px;">
+          <div>
+            <span class="badge badge-amber" style="margin-bottom: 8px;"><i class="fa-solid fa-folder-open"></i> Technical Study Library</span>
+            <h1 style="font-size: 1.55rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">
+              Study Materials & Technical Cheatsheets
+            </h1>
+            <p class="page-subtitle">Curated engineering roadmaps, system design blueprints, DSA cheatsheets, and interview notes compiled by faculty.</p>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div class="glass-card" style="padding: 10px 18px; text-align: center; min-width: 100px;">
+              <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Materials</div>
+              <div style="font-weight: 800; font-size: 1.3rem; color: var(--accent-blue);" id="student-materials-count">0</div>
+            </div>
+            <div class="glass-card" style="padding: 10px 18px; text-align: center; min-width: 100px;">
+              <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Categories</div>
+              <div style="font-weight: 800; font-size: 1.3rem; color: var(--accent-emerald);" id="student-categories-count">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="filter-tabs" id="category-filter-chips">
+          <button class="tab-chip active" data-category="All">All Topics</button>
+          <button class="tab-chip" data-category="Algorithms & DSA">Algorithms & DSA</button>
+          <button class="tab-chip" data-category="System Design">System Design</button>
+          <button class="tab-chip" data-category="Development">Development</button>
+          <button class="tab-chip" data-category="AI & ML">AI & ML</button>
+          <button class="tab-chip" data-category="Interview Cheatsheets">Interview Cheatsheets</button>
+          <button class="tab-chip" data-category="General">General</button>
+        </div>
+
+        <!-- Materials Grid -->
+        <div class="materials-grid" id="student-materials-grid">
+          <div style="grid-column: 1/-1; text-align: center; padding: 48px 20px; color: var(--text-dim);">
+            <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 2rem; color: var(--accent-blue); margin-bottom: 12px; display: block;"></i>
+            Loading study materials library...
+          </div>
+        </div>
+
+      </div><!-- /.content-viewport -->
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/student-materials.js"></script>
+</body>
+</html>

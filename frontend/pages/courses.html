@@ -1,0 +1,174 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Catalog & Masterclasses - HireReady</title>
+  <meta name="description" content="Explore professional engineering masterclasses, interactive curriculums, and certifications on HireReady.">
+  
+  <link rel="stylesheet" href="../css/main.css?v=3.2">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .filter-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .tab-chip {
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition-fast);
+    }
+    .tab-chip:hover {
+      color: var(--text-main);
+      border-color: var(--accent-blue);
+      background: var(--bg-card-hover);
+    }
+    .tab-chip.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+  </style>
+  <style id="auth-cloak">body { display: none !important; }</style>
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <a href="../index.html" class="logo-container" style="text-decoration: none; gap: 8px;">
+            <img src="../assets/images/logo-transparent.png" class="brand-logo-img light-logo" alt="HireReady">
+            <img src="../assets/images/logo-dark.png" class="brand-logo-img dark-logo" alt="HireReady">
+          </a>
+        <button class="action-icon-btn d-lg-none" id="close-sidebar-btn" aria-label="Close sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-group-title">Learning & Prep</div>
+        <a class="nav-item" href="student-dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+        <a class="nav-item" href="student-dashboard.html#enrolled-courses-section"><i class="fa-solid fa-book-open-reader"></i> My Courses</a>
+        <a class="nav-item active" href="courses.html"><i class="fa-solid fa-graduation-cap"></i> Courses</a>
+        <a class="nav-item" href="materials.html"><i class="fa-solid fa-folder-open"></i> Study Materials</a>
+        <a class="nav-item" href="resume-builder.html"><i class="fa-solid fa-file-pen"></i> Resume Builder</a>
+        <a class="nav-item" href="mock-tests.html"><i class="fa-solid fa-list-check"></i> Mock Tests</a>
+        <a class="nav-item" href="mock-interview.html"><i class="fa-solid fa-video"></i> Interview Preparation</a>
+        <a class="nav-item" href="code-editor.html"><i class="fa-solid fa-code"></i> Code Editor</a>
+
+        <div class="menu-group-title">Account</div>
+        <a class="nav-item" href="profile.html"><i class="fa-solid fa-user-gear"></i> Profile</a>
+        <a class="nav-item" href="#" onclick="Auth.logout(); return false;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+
+      <div class="sidebar-user" id="sidebar-user-capsule">
+        <img id="user-avatar-mini" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Avatar">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name-mini">Guest Learner</div>
+          <div class="sidebar-user-role" id="user-role-mini">Exploring Courses</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="app-main">
+
+      <!-- Top Nav -->
+      <header class="top-nav">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass" style="color: var(--text-dim);"></i>
+            <input type="text" id="course-search-input" placeholder="Search courses, skills, technologies...">
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+          
+          <!-- Interactive Header Profile Dropdown -->
+          <div class="header-profile-capsule" id="header-user-capsule" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+            <img class="header-avatar" id="header-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Profile">
+            <div class="header-user-meta">
+              <span class="header-user-name" id="header-user-name">Guest</span>
+              <span class="header-user-role" id="header-user-role">Student</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim); margin-left: 4px;"></i>
+            
+            <div class="header-dropdown-menu" id="header-dropdown-menu">
+              <!-- Dynamically populated by Auth.setupHeaderProfileDropdown() -->
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Viewport -->
+      <div class="content-viewport">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Course Catalog & Masterclasses</h1>
+            <p class="page-subtitle">Production-ready engineering masterclasses with live curriculum enrollment</p>
+          </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="filter-tabs">
+          <button class="tab-chip active" data-category="All">All Categories</button>
+          <button class="tab-chip" data-category="Development">Development</button>
+          <button class="tab-chip" data-category="Algorithms">Algorithms & DSA</button>
+          <button class="tab-chip" data-category="AI & ML">AI & Machine Learning</button>
+          <button class="tab-chip" data-category="DevOps">DevOps & Cloud</button>
+          <button class="tab-chip" data-category="System Design">System Design</button>
+        </div>
+
+        <!-- Dynamic Courses Grid -->
+        <div class="course-grid" id="courses-grid">
+          <!-- Populated from backend /api/courses -->
+        </div>
+
+      </div><!-- /.content-viewport -->
+    </main>
+  </div>
+
+  <!-- Course Syllabus Details Modal -->
+  <div class="modal-overlay" id="course-details-modal">
+    <div class="modal-content" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 id="course-modal-title">Course Title</h3>
+        <button class="action-icon-btn" onclick="CoursesCatalog.closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p id="course-modal-desc" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5;"></p>
+      
+      <h4 style="margin-bottom: 12px;"><i class="fa-solid fa-list-ol" style="color: var(--accent-blue); margin-right: 6px;"></i> Curriculum Modules</h4>
+      <div id="course-modal-modules" style="max-height: 320px; overflow-y: auto;"></div>
+
+      <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn btn-secondary" onclick="CoursesCatalog.closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/courses.js"></script>
+</body>
+</html>

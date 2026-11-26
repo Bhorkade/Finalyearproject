@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Learning Dashboard - HireReady</title>
+  <meta name="description" content="Personalized student tech career dashboard featuring real MongoDB enrolled courses, course progress, and career acceleration tools.">
+  
+  <link rel="stylesheet" href="../css/main.css?v=3.2">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.2">
+  <link rel="stylesheet" href="../css/student.css?v=3.2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style id="auth-cloak">body { display: none !important; }</style>
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <div class="logo-icon"><i class="fa-solid fa-rocket"></i></div>
+          <span>HireReady</span>
+        </div>
+        <button class="action-icon-btn d-lg-none" id="close-sidebar-btn" aria-label="Close sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-group-title">Learning & Prep</div>
+        <a class="nav-item active" href="student-dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+        <a class="nav-item" href="#enrolled-courses-section"><i class="fa-solid fa-book-open-reader"></i> My Courses</a>
+        <a class="nav-item" href="courses.html"><i class="fa-solid fa-graduation-cap"></i> Courses</a>
+        <a class="nav-item" href="materials.html"><i class="fa-solid fa-folder-open"></i> Study Materials</a>
+        <a class="nav-item" href="resume-builder.html"><i class="fa-solid fa-file-pen"></i> Resume Builder</a>
+        <a class="nav-item" href="mock-tests.html"><i class="fa-solid fa-list-check"></i> Mock Tests</a>
+        <a class="nav-item" href="mock-interview.html"><i class="fa-solid fa-video"></i> Interview Preparation</a>
+        <a class="nav-item" href="code-editor.html"><i class="fa-solid fa-code"></i> Code Editor</a>
+
+        <div class="menu-group-title">Account</div>
+        <a class="nav-item" href="profile.html"><i class="fa-solid fa-user-gear"></i> Profile</a>
+        <a class="nav-item" href="#" onclick="Auth.logout(); return false;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+
+      <div class="sidebar-user">
+        <img id="user-avatar-mini" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Avatar">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name-mini">Student</div>
+          <div class="sidebar-user-role" id="user-role-mini">Candidate</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="app-main">
+
+      <!-- Top Nav -->
+      <header class="top-nav">
+        <div class="nav-page-title-box">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div>
+            <h1 class="nav-page-title">Student Dashboard</h1>
+            <div style="font-size: 0.78rem; color: var(--text-dim);">Personalized career and curriculum learning cockpit</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+
+          <!-- Interactive Header Profile Capsule -->
+          <div class="header-profile-capsule" id="header-profile-capsule" title="Account Menu">
+            <img id="header-user-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="User">
+            <span class="header-profile-name" id="header-user-name">Account</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim);"></i>
+          </div>
+
+          <!-- Floating Header Profile Dropdown -->
+          <div class="header-dropdown-menu" id="header-dropdown-menu">
+            <div class="header-dropdown-header">
+              <div class="name" id="dropdown-user-name">Candidate</div>
+              <div class="email" id="dropdown-user-email">candidate@example.com</div>
+            </div>
+            <a href="student-dashboard.html" class="header-dropdown-item"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+            <a href="#enrolled-courses-section" class="header-dropdown-item"><i class="fa-solid fa-book-open-reader"></i> My Courses</a>
+            <a href="courses.html" class="header-dropdown-item"><i class="fa-solid fa-graduation-cap"></i> Courses</a>
+            <a href="profile.html" class="header-dropdown-item"><i class="fa-solid fa-user-gear"></i> Profile</a>
+            <div class="header-dropdown-divider"></div>
+            <a href="#" class="header-dropdown-item" onclick="Auth.logout(); return false;" style="color: var(--accent-rose);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Viewport -->
+      <div class="content-viewport">
+
+        <!-- Welcome Banner with Real Profile Data -->
+        <div class="dash-banner">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom: 8px;" id="student-target-role">Software Engineer</span>
+            <h2 id="student-greeting" style="font-size: 1.55rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">Welcome back!</h2>
+            <p class="page-subtitle">Track your enrolled curriculum, learning milestones, and technical interview preparation.</p>
+          </div>
+          
+          <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+            <div class="glass-card" style="padding: 12px 18px; text-align: center; min-width: 110px;">
+              <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Enrolled</div>
+              <div style="font-weight: 800; font-size: 1.3rem; color: var(--blue-400);" id="stat-enrolled-count">0</div>
+            </div>
+
+            <div class="glass-card" style="padding: 12px 18px; text-align: center; min-width: 110px;">
+              <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Completed</div>
+              <div style="font-weight: 800; font-size: 1.3rem; color: var(--accent-emerald);" id="stat-completed-count">0</div>
+            </div>
+
+            <div class="glass-card" style="padding: 12px 18px; text-align: center; min-width: 110px;">
+              <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Profile</div>
+              <div style="font-weight: 800; font-size: 1.3rem; color: var(--blue-500);" id="stat-profile-pct">0%</div>
+            </div>
+
+            <div class="glass-card" style="padding: 12px 18px; text-align: center; min-width: 110px;">
+              <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">ATS Score</div>
+              <div style="font-weight: 800; font-size: 1.3rem; color: var(--accent-emerald);" id="stat-ats-score">--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- ACTUAL ATS RESUME SCORE & UPLOAD / UPDATE SECTION              -->
+        <!-- ============================================================== -->
+        <div class="ats-dashboard-grid" id="ats-console-section">
+
+          <!-- Left Card: Real ATS Score & Metric Breakdown -->
+          <div class="ats-score-card">
+            <div>
+              <div class="ats-card-header">
+                <div>
+                  <span class="badge badge-emerald" id="ats-status-badge"><i class="fa-solid fa-shield-halved"></i> Live Python ATS Engine</span>
+                  <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-top: 6px; margin-bottom: 2px;">
+                    Actual ATS Resume Score
+                  </h3>
+                  <div style="font-size: 0.78rem; color: var(--text-dim);" id="ats-file-subtitle">
+                    Synchronized with MongoDB profile record
+                  </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="StudentDashboard.refreshAtsScore()" title="Re-sync latest score">
+                  <i class="fa-solid fa-arrows-rotate"></i> Sync
+                </button>
+              </div>
+
+              <!-- Main Score Flex -->
+              <div class="ats-score-main-flex">
+                <div class="ats-score-dial" id="ats-score-dial">
+                  <span class="ats-dial-num" id="ats-score-num">--</span>
+                  <span class="ats-dial-label">/ 100</span>
+                </div>
+
+                <div class="ats-meta-details">
+                  <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px;" id="ats-eval-verdict">
+                    No Resume Scanned Yet
+                  </div>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px;" id="ats-eval-summary">
+                    Upload your resume (.pdf or .docx) on the right to trigger our deterministic Python ATS scoring engine and see detailed category rankings.
+                  </p>
+                  <div style="font-size: 0.74rem; color: var(--text-dim);" id="ats-last-scanned-info">
+                    <i class="fa-regular fa-clock"></i> Never analyzed
+                  </div>
+                </div>
+              </div>
+
+              <!-- Category Score Breakdown Bars -->
+              <div class="ats-breakdown-list">
+                <!-- Formatting & Structure -->
+                <div class="ats-cat-row">
+                  <div class="ats-cat-label-row">
+                    <span><i class="fa-solid fa-table-cells-large" style="color: var(--blue-400); margin-right: 5px;"></i> Layout & Formatting</span>
+                    <span id="ats-cat-formatting">0%</span>
+                  </div>
+                  <div class="ats-cat-bar-track">
+                    <div class="ats-cat-bar-fill fill-emerald" id="ats-bar-formatting" style="width: 0%;"></div>
+                  </div>
+                </div>
+
+                <!-- Core Keywords & Tech Skills -->
+                <div class="ats-cat-row">
+                  <div class="ats-cat-label-row">
+                    <span><i class="fa-solid fa-code" style="color: var(--accent-emerald); margin-right: 5px;"></i> Tech Keywords & Skills</span>
+                    <span id="ats-cat-keywords">0%</span>
+                  </div>
+                  <div class="ats-cat-bar-track">
+                    <div class="ats-cat-bar-fill fill-emerald" id="ats-bar-keywords" style="width: 0%;"></div>
+                  </div>
+                </div>
+
+                <!-- Experience & Impact -->
+                <div class="ats-cat-row">
+                  <div class="ats-cat-label-row">
+                    <span><i class="fa-solid fa-chart-line" style="color: var(--accent-purple); margin-right: 5px;"></i> Experience & Impact Metrics</span>
+                    <span id="ats-cat-experience">0%</span>
+                  </div>
+                  <div class="ats-cat-bar-track">
+                    <div class="ats-cat-bar-fill fill-emerald" id="ats-bar-experience" style="width: 0%;"></div>
+                  </div>
+                </div>
+
+                <!-- Contact & Hierarchy -->
+                <div class="ats-cat-row">
+                  <div class="ats-cat-label-row">
+                    <span><i class="fa-solid fa-address-card" style="color: var(--accent-amber); margin-right: 5px;"></i> Contact & Sections</span>
+                    <span id="ats-cat-contact">0%</span>
+                  </div>
+                  <div class="ats-cat-bar-track">
+                    <div class="ats-cat-bar-fill fill-emerald" id="ats-bar-contact" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Strengths & Suggestions Snippet -->
+              <div id="ats-insights-container" style="background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px;">
+                <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 6px;">
+                  <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--blue-400);"></i> Scan Findings & Feedback
+                </div>
+                <div id="ats-insights-text" style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.45;">
+                  Upload your resume to get instant actionable feedback, detected keywords, and formatting recommendations.
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <a href="resume-builder.html" class="btn btn-secondary btn-sm" style="flex: 1;">
+                <i class="fa-solid fa-file-pen"></i> Open Full Resume Builder
+              </a>
+              <button class="btn btn-primary btn-sm" onclick="document.getElementById('dashboard-resume-file').click()">
+                <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload New Resume
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Card: Direct Resume Upload & Update Console -->
+          <div class="resume-upload-card">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span class="badge badge-blue"><i class="fa-solid fa-cloud-arrow-up"></i> Instant Python Scanner</span>
+                <span style="font-size: 0.75rem; color: var(--text-dim);">PDF &bull; DOCX (Max 20MB)</span>
+              </div>
+
+              <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px;">
+                Upload or Update Resume
+              </h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 18px; line-height: 1.45;">
+                Select or drag your updated resume file. Our Python backend extracts text with <code style="color: var(--blue-400);">pypdf</code> / <code style="color: var(--blue-400);">python-docx</code>, computes your real ATS score, and stores it in MongoDB.
+              </p>
+
+              <!-- Drag & Drop Zone -->
+              <div class="resume-dropzone" id="resume-dropzone" onclick="document.getElementById('dashboard-resume-file').click()">
+                <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">
+                  Choose a file or drag & drop here
+                </div>
+                <div style="font-size: 0.76rem; color: var(--text-dim);">
+                  Supports <strong style="color: var(--text-muted);">.pdf</strong> and <strong style="color: var(--text-muted);">.docx</strong> documents
+                </div>
+                <input type="file" id="dashboard-resume-file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display: none;" onchange="StudentDashboard.handleFileSelect(event)">
+              </div>
+
+              <!-- Selected File Notification Box -->
+              <div class="file-selected-box" id="selected-file-info" style="display: none;">
+                <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                  <i class="fa-solid fa-file-pdf" id="selected-file-icon" style="color: var(--accent-rose); font-size: 1.2rem;"></i>
+                  <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    <div style="font-weight: 700; color: var(--text-main);" id="selected-filename">resume.pdf</div>
+                    <div style="font-size: 0.74rem; color: var(--text-dim);" id="selected-filesize">0 KB</div>
+                  </div>
+                </div>
+                <button class="action-icon-btn" onclick="StudentDashboard.clearSelectedFile(event)" title="Remove file" style="padding: 4px; min-width: auto;">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              <!-- Optional Job Description Matching Input -->
+              <div style="margin-bottom: 16px;">
+                <label for="dashboard-target-jd" style="display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">
+                  Target Job Description or Role (Optional Keyword Match):
+                </label>
+                <input type="text" id="dashboard-target-jd" class="form-input" style="width: 100%; font-size: 0.82rem; padding: 8px 12px;" placeholder="e.g. Full-Stack Developer, Python, React, Docker, MongoDB...">
+              </div>
+            </div>
+
+            <!-- Upload & Scan Action Button -->
+            <div>
+              <button class="btn btn-primary" id="btn-upload-resume" style="width: 100%; justify-content: center; padding: 11px 16px;" onclick="StudentDashboard.uploadAndScanResume()">
+                <i class="fa-solid fa-bolt"></i> Upload & Calculate Real ATS Score
+              </button>
+              <div style="text-align: center; font-size: 0.74rem; color: var(--text-dim); margin-top: 8px;">
+                <i class="fa-solid fa-lock" style="margin-right: 4px;"></i> Encrypted storage &bull; Updates your live MongoDB profile
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /.ats-dashboard-grid -->
+
+        <!-- ============================================================== -->
+        <!-- PLACEMENT & CAREER ROADMAP SECTION                             -->
+        <!-- ("Kya Karna Chahiye & Kis Course Se Kya Hoga")                 -->
+        <!-- ============================================================== -->
+        <div class="roadmap-section" id="career-roadmap-section">
+          <div class="roadmap-header">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <span class="badge badge-indigo" style="margin-bottom: 6px;">
+                  <i class="fa-solid fa-route"></i> Placement Preparation Roadmap
+                </span>
+                <h3 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">
+                  Career & Placement Roadmap: Kya Karna Chahiye & Kis Course Se Kya Hoga
+                </h3>
+                <p class="page-subtitle" style="margin-bottom: 0;">
+                  Complete 5-stage placement strategy: Har step par kya karna chahiye aur kis specific course se aapko kya career outcome/placement benefit milega.
+                </p>
+              </div>
+
+              <div style="display: flex; gap: 8px;">
+                <a href="courses.html" class="btn btn-secondary btn-sm">
+                  <i class="fa-solid fa-graduation-cap"></i> View All Courses
+                </a>
+                <a href="mock-interview.html" class="btn btn-primary btn-sm">
+                  <i class="fa-solid fa-video"></i> Start Mock Interview
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Stage Roadmap Cards Grid -->
+          <div class="roadmap-timeline-container">
+
+            <!-- Stage 1: DSA & Foundation -->
+            <div class="roadmap-stage-card">
+              <div class="roadmap-stage-header">
+                <div class="roadmap-stage-left">
+                  <div class="roadmap-stage-num-badge stage-1">01</div>
+                  <div>
+                    <span class="badge badge-blue">Stage 01 &bull; Coding Foundation & OA Rounds</span>
+                    <h4 style="font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">
+                      Data Structures, Algorithms & Problem Solving
+                    </h4>
+                  </div>
+                </div>
+                <span class="badge badge-indigo"><i class="fa-regular fa-clock"></i> 4 - 6 Weeks</span>
+              </div>
+
+              <div class="roadmap-dual-grid">
+                <!-- Kya Karna Chahiye Box -->
+                <div class="roadmap-box-kya">
+                  <div class="roadmap-box-kya-title">
+                    <i class="fa-solid fa-list-check"></i> Kya Karna Chahiye (Action Steps):
+                  </div>
+                  <div class="roadmap-box-kya-content">
+                    <ul>
+                      <li><strong>Core Language:</strong> C++, Java ya Python me se kisi ek language par strong command banayein.</li>
+                      <li><strong>Time & Space Complexity:</strong> Big-O notation, recursion aur memory space analysis samjhein.</li>
+                      <li><strong>Key Topics:</strong> Arrays, Strings, Two Pointers, Linked Lists, Binary Trees, Graphs, BFS/DFS, Greedy aur Dynamic Programming (DP).</li>
+                      <li><strong>Daily Target:</strong> HireReady Code Editor me daily kam se kam 2 coding problems solve karein (Easy + Medium).</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Kis Course Se Kya Hoga Box -->
+                <div class="roadmap-box-hoga">
+                  <div class="roadmap-box-hoga-title">
+                    <i class="fa-solid fa-trophy"></i> Kis Course Se Kya Hoga (Outcome & Benefits):
+                  </div>
+                  <div class="roadmap-box-hoga-content">
+                    <div class="roadmap-course-pill">
+                      <i class="fa-solid fa-graduation-cap"></i> Course: Data Structures & Algorithms for System Design & FAANG
+                    </div>
+                    <p style="margin: 0; line-height: 1.5; color: var(--text-main); font-weight: 500;">
+                      &bull; <strong>FAANG & Top MNCs ka Online Assessment (OA) clear hoga:</strong> Google, Amazon, Microsoft, Flipkart jaisi top companies ke pehle round (OA / Hackerrank coding challenge) me 100% selection capability banegi.<br>
+                      &bull; <strong>Technical Live Coding Round me confidence:</strong> Interviewer ke samne live code likhne aur edge-cases handle karne ki mastery aayegi.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="roadmap-actions-row">
+                <div style="font-size: 0.8rem; color: var(--text-dim);">
+                  <i class="fa-solid fa-circle-check text-blue"></i> Recommended first milestone for all CS / IT candidates
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <a href="code-editor.html" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-code"></i> Practice in Code Editor
+                  </a>
+                  <a href="courses.html" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-book-open"></i> Start DSA Course
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 2: Full-Stack Web Development -->
+            <div class="roadmap-stage-card">
+              <div class="roadmap-stage-header">
+                <div class="roadmap-stage-left">
+                  <div class="roadmap-stage-num-badge stage-2">02</div>
+                  <div>
+                    <span class="badge badge-emerald">Stage 02 &bull; Practical Software Engineering</span>
+                    <h4 style="font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">
+                      Full-Stack Web Architecture & Production Projects
+                    </h4>
+                  </div>
+                </div>
+                <span class="badge badge-indigo"><i class="fa-regular fa-clock"></i> 6 - 8 Weeks</span>
+              </div>
+
+              <div class="roadmap-dual-grid">
+                <!-- Kya Karna Chahiye Box -->
+                <div class="roadmap-box-kya">
+                  <div class="roadmap-box-kya-title">
+                    <i class="fa-solid fa-list-check"></i> Kya Karna Chahiye (Action Steps):
+                  </div>
+                  <div class="roadmap-box-kya-content">
+                    <ul>
+                      <li><strong>Frontend & UI:</strong> Semantic HTML5, CSS3, Responsive Design aur dynamic client-side interactions master karein.</li>
+                      <li><strong>Backend & APIs:</strong> Python Flask / RESTful microservices, Session Authentication aur JWT structure seekhein.</li>
+                      <li><strong>Database Architecture:</strong> MongoDB (PyMongo) NoSQL queries, indexing aur document schemas implement karein.</li>
+                      <li><strong>Live Projects:</strong> Resume me dalne ke liye kam se kam 2 full-stack live projects banayein aur GitHub par push karein.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Kis Course Se Kya Hoga Box -->
+                <div class="roadmap-box-hoga">
+                  <div class="roadmap-box-hoga-title">
+                    <i class="fa-solid fa-trophy"></i> Kis Course Se Kya Hoga (Outcome & Benefits):
+                  </div>
+                  <div class="roadmap-box-hoga-content">
+                    <div class="roadmap-course-pill">
+                      <i class="fa-solid fa-graduation-cap"></i> Course: Full-Stack Web Development Masterclass 2026
+                    </div>
+                    <p style="margin: 0; line-height: 1.5; color: var(--text-main); font-weight: 500;">
+                      &bull; <strong>SDE-1 & Full-Stack Developer Roles ke liye direct qualification:</strong> Software Engineer, Backend Engineer, aur Full-Stack roles ke liye candidate shortlist honge.<br>
+                      &bull; <strong>Project & System Design Round Crack hoga:</strong> Interviewer ko real architecture diagram, database schema design, aur API caching explain karke interviewer ko impress kar sakenge.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="roadmap-actions-row">
+                <div style="font-size: 0.8rem; color: var(--text-dim);">
+                  <i class="fa-solid fa-circle-check text-emerald"></i> Powers your portfolio with production-grade engineering proof
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <a href="materials.html" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-folder-open"></i> Full-Stack Notes
+                  </a>
+                  <a href="courses.html" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-book-open"></i> Enroll in Full-Stack
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 3: Advanced Tech Specialization (GenAI & DevOps) -->
+            <div class="roadmap-stage-card">
+              <div class="roadmap-stage-header">
+                <div class="roadmap-stage-left">
+                  <div class="roadmap-stage-num-badge stage-3">03</div>
+                  <div>
+                    <span class="badge badge-purple">Stage 03 &bull; High-Growth Modern Specialization</span>
+                    <h4 style="font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">
+                      GenAI & Cloud DevOps Engineering (High CTC Packages)
+                    </h4>
+                  </div>
+                </div>
+                <span class="badge badge-indigo"><i class="fa-regular fa-clock"></i> 4 Weeks</span>
+              </div>
+
+              <div class="roadmap-dual-grid">
+                <!-- Kya Karna Chahiye Box -->
+                <div class="roadmap-box-kya">
+                  <div class="roadmap-box-kya-title">
+                    <i class="fa-solid fa-list-check"></i> Kya Karna Chahiye (Action Steps):
+                  </div>
+                  <div class="roadmap-box-kya-content">
+                    <ul>
+                      <li><strong>GenAI & LLMs:</strong> OpenAI / Gemini APIs, LangChain, RAG (Retrieval-Augmented Generation) aur vector databases samjhein.</li>
+                      <li><strong>Containerization:</strong> Docker containerization, Dockerfile optimization aur multi-stage builds implement karein.</li>
+                      <li><strong>Cloud & CI/CD:</strong> GitHub Actions automated testing, Kubernetes clusters deployment aur cloud hosting (AWS / GCP) seekhein.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Kis Course Se Kya Hoga Box -->
+                <div class="roadmap-box-hoga">
+                  <div class="roadmap-box-hoga-title">
+                    <i class="fa-solid fa-trophy"></i> Kis Course Se Kya Hoga (Outcome & Benefits):
+                  </div>
+                  <div class="roadmap-box-hoga-content">
+                    <div class="roadmap-course-pill">
+                      <i class="fa-solid fa-graduation-cap"></i> Courses: AI Engineering & LLM Mastery + DevOps, Kubernetes & Cloud Native
+                    </div>
+                    <p style="margin: 0; line-height: 1.5; color: var(--text-main); font-weight: 500;">
+                      &bull; <strong>2x - 3x Higher Salary Packages (15 LPA - 30+ LPA):</strong> Normal web developer ke muqable niche GenAI Engineer aur Cloud DevOps specialist roles ke liye eligible banenge.<br>
+                      &bull; <strong>US/Global Remote Jobs aur Product Unicorns me direct edge:</strong> Resume me Docker, Kubernetes aur LLM pipelines dekhkar recruiters automatically prioritize karte hain.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="roadmap-actions-row">
+                <div style="font-size: 0.8rem; color: var(--text-dim);">
+                  <i class="fa-solid fa-circle-check text-purple"></i> Sets you apart from 95% of standard engineering candidates
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <a href="courses.html" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-layer-group"></i> Explore AI & Cloud Courses
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 4: Harvard ATS Resume Optimization -->
+            <div class="roadmap-stage-card">
+              <div class="roadmap-stage-header">
+                <div class="roadmap-stage-left">
+                  <div class="roadmap-stage-num-badge stage-4">04</div>
+                  <div>
+                    <span class="badge badge-amber">Stage 04 &bull; Resume Shortlisting Power</span>
+                    <h4 style="font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">
+                      Harvard ATS Resume Formatting & Score 85+ Target
+                    </h4>
+                  </div>
+                </div>
+                <span class="badge badge-indigo"><i class="fa-regular fa-clock"></i> 1 Week</span>
+              </div>
+
+              <div class="roadmap-dual-grid">
+                <!-- Kya Karna Chahiye Box -->
+                <div class="roadmap-box-kya">
+                  <div class="roadmap-box-kya-title">
+                    <i class="fa-solid fa-list-check"></i> Kya Karna Chahiye (Action Steps):
+                  </div>
+                  <div class="roadmap-box-kya-content">
+                    <ul>
+                      <li><strong>ATS-Safe Template:</strong> Multi-column tables, complex graphics ya icons hatakar single-column Harvard ATS standard format use karein.</li>
+                      <li><strong>Action Verbs & X-Y-Z Formula:</strong> "Accomplished [X] as measured by [Y], by doing [Z]" format me bullet points likhein (e.g. Optimized database queries, reducing latency by 45%).</li>
+                      <li><strong>Run Python ATS Scan:</strong> Upar diye gaye Resume Upload console me apna resume upload karke real ATS score calculate karein aur score 85+ banayein.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Kis Tool Se Kya Hoga Box -->
+                <div class="roadmap-box-hoga">
+                  <div class="roadmap-box-hoga-title">
+                    <i class="fa-solid fa-trophy"></i> Kis Tool Se Kya Hoga (Outcome & Benefits):
+                  </div>
+                  <div class="roadmap-box-hoga-content">
+                    <div class="roadmap-course-pill">
+                      <i class="fa-solid fa-file-shield"></i> Tool: HireReady Python ATS Scanner & Resume Builder
+                    </div>
+                    <p style="margin: 0; line-height: 1.5; color: var(--text-main); font-weight: 500;">
+                      &bull; <strong>ATS Bots (Workday, Greenhouse, Taleo) rejection zero hoga:</strong> 75% resumes ATS bot me keywords missing hone ki wajah se reject ho jate hain. HireReady ATS scan se resume direct HR desk tak pahuchega.<br>
+                      &bull; <strong>Recruiter Callbacks me 3x jump:</strong> Verified keywords aur clean layout se recruiter callback rate 3x badh jata hai.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="roadmap-actions-row">
+                <div style="font-size: 0.8rem; color: var(--text-dim);">
+                  <i class="fa-solid fa-circle-check text-amber"></i> Target Score: Minimum 80 / 100 on HireReady ATS Scanner
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn btn-secondary btn-sm" onclick="document.getElementById('dashboard-resume-file').click()">
+                    <i class="fa-solid fa-upload"></i> Upload / Update Resume
+                  </button>
+                  <a href="resume-builder.html" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-file-pen"></i> Open Resume Builder
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage 5: Mock Interviews & Final Offer Conversion -->
+            <div class="roadmap-stage-card">
+              <div class="roadmap-stage-header">
+                <div class="roadmap-stage-left">
+                  <div class="roadmap-stage-num-badge stage-5">05</div>
+                  <div>
+                    <span class="badge badge-rose">Stage 05 &bull; Final Placement Conversion</span>
+                    <h4 style="font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin-top: 4px;">
+                      Technical & Behavioral Mock Interviews & Offer Letter
+                    </h4>
+                  </div>
+                </div>
+                <span class="badge badge-indigo"><i class="fa-regular fa-clock"></i> 2 Weeks & Ongoing</span>
+              </div>
+
+              <div class="roadmap-dual-grid">
+                <!-- Kya Karna Chahiye Box -->
+                <div class="roadmap-box-kya">
+                  <div class="roadmap-box-kya-title">
+                    <i class="fa-solid fa-list-check"></i> Kya Karna Chahiye (Action Steps):
+                  </div>
+                  <div class="roadmap-box-kya-content">
+                    <ul>
+                      <li><strong>Behavioral Preparation (STAR Method):</strong> Situation, Task, Action, Result framework use karke HR questions (leadership, conflict, failure) prepare karein.</li>
+                      <li><strong>Timed Technical Quizzes:</strong> DBMS, OS, Computer Networks aur OOPs concepts ke timed mock tests dekar speed badhayein.</li>
+                      <li><strong>AI Video Simulation:</strong> HireReady AI Mock Interview simulator me realistic questions face karke camera ke samne hesitation door karein.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Kis Feature Se Kya Hoga Box -->
+                <div class="roadmap-box-hoga">
+                  <div class="roadmap-box-hoga-title">
+                    <i class="fa-solid fa-trophy"></i> Kis Feature Se Kya Hoga (Outcome & Benefits):
+                  </div>
+                  <div class="roadmap-box-hoga-content">
+                    <div class="roadmap-course-pill">
+                      <i class="fa-solid fa-video"></i> Features: AI Mock Interview Prep + Mock Tests Quizzes
+                    </div>
+                    <p style="margin: 0; line-height: 1.5; color: var(--text-main); font-weight: 500;">
+                      &bull; <strong>Interview Anxiety & Stage Fear 100% khatam:</strong> AI mock rounds me real-time feedback milne se actual technical round me darr nahi lagta.<br>
+                      &bull; <strong>Final Placement Offer Letter Conversion:</strong> Technical answers ko structured tarike se articulate karne ki capability develop hoti hai aur final offer letter secure hota hai!
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="roadmap-actions-row">
+                <div style="font-size: 0.8rem; color: var(--text-dim);">
+                  <i class="fa-solid fa-circle-check text-rose"></i> The ultimate final conversion step to land your dream placement
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <a href="mock-tests.html" class="btn btn-secondary btn-sm">
+                    <i class="fa-solid fa-list-check"></i> Take Mock Tests
+                  </a>
+                  <a href="mock-interview.html" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-video"></i> Start AI Mock Interview
+                  </a>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /.roadmap-timeline-container -->
+        </div><!-- /.roadmap-section -->
+
+        <!-- Quick Practice Launchpad -->
+        <div style="margin-bottom: 28px;">
+          <h3 style="font-size: 1.08rem; font-weight: 700; color: var(--text-main); margin-bottom: 14px;">
+            <i class="fa-solid fa-compass" style="color: var(--blue-500); margin-right: 6px;"></i> Career & Practice Tools
+          </h3>
+          <div class="practice-tools-grid">
+            <div class="practice-card" onclick="window.location.href='courses.html'">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <strong>Course Catalog</strong>
+              <span style="font-size: 0.75rem; color: var(--text-dim);">LMS Masterclasses</span>
+            </div>
+            <div class="practice-card" onclick="window.location.href='materials.html'">
+              <i class="fa-solid fa-folder-open" style="color: var(--accent-amber);"></i>
+              <strong>Study Materials</strong>
+              <span style="font-size: 0.75rem; color: var(--text-dim);">PDFs & Cheatsheets</span>
+            </div>
+            <div class="practice-card" onclick="window.location.href='resume-builder.html'">
+              <i class="fa-solid fa-file-pen"></i>
+              <strong>Resume Builder</strong>
+              <span style="font-size: 0.75rem; color: var(--text-dim);">12 ATS Templates</span>
+            </div>
+            <div class="practice-card" onclick="window.location.href='code-editor.html'">
+              <i class="fa-solid fa-code"></i>
+              <strong>Code Editor</strong>
+              <span style="font-size: 0.75rem; color: var(--text-dim);">Interactive Sandbox</span>
+            </div>
+            <div class="practice-card" onclick="window.location.href='mock-interview.html'">
+              <i class="fa-solid fa-video"></i>
+              <strong>Mock Interview</strong>
+              <span style="font-size: 0.75rem; color: var(--text-dim);">AI Video Simulation</span>
+            </div>
+            <div class="practice-card" onclick="window.location.href='mock-tests.html'">
+              <i class="fa-solid fa-list-check"></i>
+              <strong>Mock Tests</strong>
+              <span style="font-size: 0.75rem; color: var(--text-dim);">Technical Quizzes</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resume Formats & Templates Showcase -->
+        <div class="resume-formats-section">
+          <div class="resume-formats-header">
+            <div>
+              <div class="section-tag"><i class="fa-solid fa-wand-magic-sparkles"></i> Career Acceleration</div>
+              <h3 class="section-title">
+                <i class="fa-solid fa-file-invoice" style="color: var(--blue-500); margin-right: 6px;"></i> Professional Resume Formats
+              </h3>
+              <p class="section-subtitle">Select an industry-tested layout format to begin crafting your resume</p>
+            </div>
+            <a href="resume-builder.html" class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-shapes"></i> Browse All 12 Styles
+            </a>
+          </div>
+
+          <div class="resume-format-cards-grid">
+            <!-- Format 1: Modern Tech -->
+            <div class="resume-format-card card-modern" onclick="window.location.href='resume-builder.html?template=modern'">
+              <div class="rfc-top-banner">
+                <div class="rfc-format-pill">Format 01</div>
+                <div class="rfc-icon-bubble blue">
+                  <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <span class="badge badge-blue">★ Most Popular</span>
+              </div>
+              <div class="rfc-body">
+                <h4 class="rfc-title">Modern Tech</h4>
+                <p class="rfc-desc">Contemporary styling with navy accent lines, visual skill chips, and structured project sections. Ideal for Software & Full-Stack Engineers.</p>
+                
+                <div class="rfc-features-list">
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-blue"></i> Navy accent header & hierarchy</div>
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-blue"></i> Interactive skill badges & tech stack</div>
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-blue"></i> System architecture & repo links</div>
+                </div>
+
+                <div class="rfc-action">
+                  <span class="rfc-btn"><i class="fa-solid fa-pen-to-square"></i> Use This Format</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Format 2: Harvard ATS Standard -->
+            <div class="resume-format-card card-ats" onclick="window.location.href='resume-builder.html?template=ats'">
+              <div class="rfc-top-banner">
+                <div class="rfc-format-pill">Format 02</div>
+                <div class="rfc-icon-bubble emerald">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <span class="badge badge-emerald">✓ 100% ATS Safe</span>
+              </div>
+              <div class="rfc-body">
+                <h4 class="rfc-title">Harvard ATS Standard</h4>
+                <p class="rfc-desc">Strict single-column monochrome format with zero tables or graphics. Guaranteed 99%+ parsing rate on Workday, Taleo & Greenhouse.</p>
+                
+                <div class="rfc-features-list">
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-emerald"></i> 100% linear keyword parse rate</div>
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-emerald"></i> Zero tables, zero graphic glitches</div>
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-emerald"></i> Wall Street & FAANG standard</div>
+                </div>
+
+                <div class="rfc-action">
+                  <span class="rfc-btn"><i class="fa-solid fa-pen-to-square"></i> Use This Format</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Format 3: Two-Column Compact -->
+            <div class="resume-format-card card-twocol" onclick="window.location.href='resume-builder.html?template=twocolumn'">
+              <div class="rfc-top-banner">
+                <div class="rfc-format-pill">Format 03</div>
+                <div class="rfc-icon-bubble purple">
+                  <i class="fa-solid fa-table-columns"></i>
+                </div>
+                <span class="badge badge-purple">⚡ 1-Page Compact</span>
+              </div>
+              <div class="rfc-body">
+                <h4 class="rfc-title">Two-Column Compact</h4>
+                <p class="rfc-desc">Asymmetric modern split separating skills, education, and credentials on the left from timeline experience on the right.</p>
+                
+                <div class="rfc-features-list">
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-purple"></i> High-density 1-page fit</div>
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-purple"></i> Left sidebar for skills & contact</div>
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-purple"></i> Right timeline for work experience</div>
+                </div>
+
+                <div class="rfc-action">
+                  <span class="rfc-btn"><i class="fa-solid fa-pen-to-square"></i> Use This Format</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Format 4: Minimalist Nordic -->
+            <div class="resume-format-card card-minimal" onclick="window.location.href='resume-builder.html?template=minimal'">
+              <div class="rfc-top-banner">
+                <div class="rfc-format-pill">Format 04</div>
+                <div class="rfc-icon-bubble amber">
+                  <i class="fa-solid fa-feather-pointed"></i>
+                </div>
+                <span class="badge badge-amber">🌿 Nordic Clean</span>
+              </div>
+              <div class="rfc-body">
+                <h4 class="rfc-title">Minimalist Nordic</h4>
+                <p class="rfc-desc">Generous whitespace, thin hairline dividers, small-caps headers, and subtle elegance for design, product, and modern tech.</p>
+                
+                <div class="rfc-features-list">
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-amber"></i> Clean whitespace & airy layout</div>
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-amber"></i> Hairline dividers & subtle elegance</div>
+                  <div class="rfc-feature-item"><i class="fa-solid fa-circle-check text-amber"></i> Great for Design & Modern Startups</div>
+                </div>
+
+                <div class="rfc-action">
+                  <span class="rfc-btn"><i class="fa-solid fa-pen-to-square"></i> Use This Format</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enrolled Courses Section -->
+        <div style="margin-bottom: 32px;" id="enrolled-courses-section">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">
+                <i class="fa-solid fa-book-open" style="color: var(--blue-500); margin-right: 6px;"></i> My Enrolled Courses
+              </h3>
+              <p class="page-subtitle">Track course completion and resume your lessons</p>
+            </div>
+            <a href="courses.html" class="btn btn-secondary btn-sm"><i class="fa-solid fa-compass"></i> Explore All Courses</a>
+          </div>
+
+          <div id="enrolled-courses-list">
+            <!-- Dynamic Real Backend Data loaded here -->
+          </div>
+        </div>
+
+        <!-- Featured Study Materials & Cheatsheets Section -->
+        <div style="margin-bottom: 32px;" id="study-materials-section">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">
+                <i class="fa-solid fa-folder-open" style="color: var(--accent-amber); margin-right: 6px;"></i> Technical Study Materials & Notes
+              </h3>
+              <p class="page-subtitle">Curated PDF roadmaps, cheat sheets, and architectural guides uploaded by faculty</p>
+            </div>
+            <a href="materials.html" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-up-right-from-square"></i> Full Study Library &rarr;</a>
+          </div>
+
+          <div id="dashboard-materials-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px;">
+            <!-- Dynamic Study Materials loaded here -->
+          </div>
+        </div>
+
+        <!-- Available Courses Preview Section -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main);">
+                <i class="fa-solid fa-layer-group" style="color: var(--blue-500); margin-right: 6px;"></i> Available Platform Curriculum
+              </h3>
+              <p class="page-subtitle">Published masterclasses available for student enrollment</p>
+            </div>
+            <a href="courses.html" class="btn btn-secondary btn-sm">Full Catalog &rarr;</a>
+          </div>
+
+          <div id="available-courses-grid" class="course-grid">
+            <!-- Dynamic Real Courses loaded here -->
+          </div>
+        </div>
+
+      </div><!-- /.content-viewport -->
+    </main>
+  </div>
+
+  <!-- Course Details Modal -->
+  <div class="modal-overlay" id="course-details-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-course-title">Course Details</h3>
+        <button class="action-icon-btn" onclick="StudentDashboard.closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="modal-course-body">
+        <!-- Loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/student-dashboard.js"></script>
+</body>
+</html>

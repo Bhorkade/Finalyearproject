@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Builder - HireReady</title>
+  <meta name="description" content="12 ATS-compliant & engineering resume templates with live WYSIWYG preview and vector PDF download.">
+  
+  <style id="auth-cloak">body { display: none !important; }</style>
+
+  <link rel="stylesheet" href="../css/main.css?v=3.2">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.2">
+  <link rel="stylesheet" href="../css/student.css?v=3.2">
+  <link rel="stylesheet" href="../css/resume-builder.css?v=3.2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- html2pdf for Direct Client-Side Vector PDF Downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <a href="../index.html" class="logo-container" style="text-decoration: none; gap: 8px;">
+            <img src="../assets/images/logo-transparent.png" class="brand-logo-img light-logo" alt="HireReady">
+            <img src="../assets/images/logo-dark.png" class="brand-logo-img dark-logo" alt="HireReady">
+          </a>
+        <button class="action-icon-btn d-lg-none" id="close-sidebar-btn" aria-label="Close sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-group-title">Learning & Prep</div>
+        <a class="nav-item" href="student-dashboard.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+        <a class="nav-item" href="student-dashboard.html#enrolled-courses-section"><i class="fa-solid fa-book-open-reader"></i> My Courses</a>
+        <a class="nav-item" href="courses.html"><i class="fa-solid fa-graduation-cap"></i> Courses</a>
+        <a class="nav-item active" href="resume-builder.html"><i class="fa-solid fa-file-pen"></i> Resume Builder</a>
+        <a class="nav-item" href="mock-tests.html"><i class="fa-solid fa-list-check"></i> Mock Tests</a>
+        <a class="nav-item" href="mock-interview.html"><i class="fa-solid fa-video"></i> Interview Preparation</a>
+        <a class="nav-item" href="code-editor.html"><i class="fa-solid fa-code"></i> Code Editor</a>
+
+        <div class="menu-group-title">Account</div>
+        <a class="nav-item" href="profile.html"><i class="fa-solid fa-user-gear"></i> Profile</a>
+        <a class="nav-item" href="#" onclick="Auth.logout(); return false;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+
+      <div class="sidebar-user" id="sidebar-user-capsule">
+        <img id="user-avatar-mini" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Avatar">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name-mini">Student</div>
+          <div class="sidebar-user-role" id="user-role-mini">Candidate</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="app-main">
+
+      <!-- Top Nav -->
+      <header class="top-nav">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div>
+            <h1 class="nav-page-title" style="margin: 0; font-size: 1.25rem;">Resume Builder</h1>
+            <div style="font-size: 0.78rem; color: var(--text-dim);">Live interactive WYSIWYG editor with 12 engineering templates</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+          
+          <!-- Interactive Header Profile Dropdown -->
+          <div class="header-profile-capsule" id="header-user-capsule" tabindex="0" role="button">
+            <img class="header-avatar" id="header-user-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Profile">
+            <span class="header-profile-name" id="header-user-name">Candidate</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim); margin-left: 4px;"></i>
+          </div>
+
+          <div class="header-dropdown-menu" id="header-dropdown-menu"></div>
+        </div>
+      </header>
+
+      <!-- Content Viewport -->
+      <div class="content-viewport" style="padding-top: 16px;">
+        <div class="rb-container">
+          <!-- Top Action Header -->
+          <div class="rb-top-bar">
+            <div>
+              <h2 class="page-title" style="margin-bottom: 2px;">Professional Resume Builder</h2>
+              <p class="page-subtitle" style="margin-bottom: 0;">Multiple industry resume formats & export types with instant live preview</p>
+            </div>
+            <div class="rb-bar-right">
+              <button class="btn btn-secondary" onclick="ResumeBuilder.openTemplateModal()">
+                <i class="fa-solid fa-shapes"></i> <span id="rb-active-tpl-name">Modern Professional</span>
+              </button>
+              <button class="btn btn-secondary" onclick="ResumeBuilder.loadFromUserProfile()" title="Autofill from logged in student profile">
+                <i class="fa-solid fa-cloud-arrow-down"></i> Autofill Profile
+              </button>
+              <button class="btn btn-secondary" onclick="ResumeBuilder.saveDraft(true)" title="Save draft locally in browser storage">
+                <i class="fa-solid fa-floppy-disk"></i> Save Draft
+              </button>
+              <button class="btn btn-secondary" id="rb-btn-preview-mode" onclick="ResumeBuilder.togglePreviewMode()">
+                <i class="fa-solid fa-eye"></i> Fullscreen
+              </button>
+              <button class="btn btn-primary" onclick="ResumeBuilder.downloadPDF()" title="Instant high-resolution PDF file download">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
+              </button>
+
+              <!-- Multi-Format Export Dropdown -->
+              <div class="rb-export-dropdown-wrapper">
+                <button class="btn btn-secondary" id="rb-btn-export-toggle" onclick="ResumeBuilder.toggleExportMenu(event)">
+                  <i class="fa-solid fa-download"></i> Export Formats <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; margin-left: 4px;"></i>
+                </button>
+                <div class="rb-export-menu" id="rb-export-menu">
+                  <button class="rb-export-item" onclick="ResumeBuilder.downloadPDF()">
+                    <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                    <span>PDF Document (.pdf)</span>
+                  </button>
+                  <button class="rb-export-item" onclick="ResumeBuilder.downloadWord()">
+                    <i class="fa-solid fa-file-word" style="color: #3b82f6;"></i>
+                    <span>Word Document (.doc)</span>
+                  </button>
+                  <button class="rb-export-item" onclick="ResumeBuilder.downloadPlainText()">
+                    <i class="fa-solid fa-file-lines" style="color: #10b981;"></i>
+                    <span>Plain Text ATS (.txt)</span>
+                  </button>
+                  <button class="rb-export-item" onclick="ResumeBuilder.copyPlainText()">
+                    <i class="fa-solid fa-clipboard" style="color: #a855f7;"></i>
+                    <span>Copy ATS Plain Text</span>
+                  </button>
+                  <button class="rb-export-item" onclick="ResumeBuilder.downloadHTML()">
+                    <i class="fa-solid fa-code" style="color: #f59e0b;"></i>
+                    <span>Standalone Web (.html)</span>
+                  </button>
+                  <div class="rb-export-divider"></div>
+                  <button class="rb-export-item" onclick="ResumeBuilder.printResume()">
+                    <i class="fa-solid fa-print" style="color: #64748b;"></i>
+                    <span>Print / Vector PDF</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prominent Format Selector Ribbon -->
+          <div class="rb-format-ribbon">
+            <div class="rb-format-ribbon-header">
+              <span class="rb-format-ribbon-title"><i class="fa-solid fa-layer-group"></i> Resume Format:</span>
+              <span class="rb-format-active-tag" id="rb-format-active-pill"><i class="fa-solid fa-circle-check"></i> Active Format: <strong>Modern Tech</strong></span>
+            </div>
+            <div class="rb-format-pills">
+              <button type="button" class="rb-format-pill active" data-format="modern" onclick="ResumeBuilder.setTemplate('modern')">
+                <i class="fa-solid fa-laptop-code"></i>
+                <div class="pill-text">
+                  <span class="pill-name">1. Modern Tech</span>
+                  <span class="pill-sub">Executive Tech Standard</span>
+                </div>
+              </button>
+
+              <button type="button" class="rb-format-pill" data-format="ats" onclick="ResumeBuilder.setTemplate('ats')">
+                <i class="fa-solid fa-file-lines"></i>
+                <div class="pill-text">
+                  <span class="pill-name">2. Harvard ATS</span>
+                  <span class="pill-sub">100% Guaranteed ATS</span>
+                </div>
+              </button>
+
+              <button type="button" class="rb-format-pill" data-format="twocolumn" onclick="ResumeBuilder.setTemplate('twocolumn')">
+                <i class="fa-solid fa-table-columns"></i>
+                <div class="pill-text">
+                  <span class="pill-name">3. Two-Column</span>
+                  <span class="pill-sub">High-Density 1-Page</span>
+                </div>
+              </button>
+
+              <button type="button" class="rb-format-pill" data-format="minimal" onclick="ResumeBuilder.setTemplate('minimal')">
+                <i class="fa-solid fa-feather-pointed"></i>
+                <div class="pill-text">
+                  <span class="pill-name">4. Minimalist</span>
+                  <span class="pill-sub">Nordic Clean Whitespace</span>
+                </div>
+              </button>
+
+              <button type="button" class="rb-format-pill" data-format="classic" onclick="ResumeBuilder.setTemplate('classic')">
+                <i class="fa-solid fa-landmark"></i>
+                <div class="pill-text">
+                  <span class="pill-name">5. Executive Classic</span>
+                  <span class="pill-sub">Fortune 500 Serif</span>
+                </div>
+              </button>
+
+              <button type="button" class="rb-format-pill" data-format="graduate" onclick="ResumeBuilder.setTemplate('graduate')">
+                <i class="fa-solid fa-user-graduate"></i>
+                <div class="pill-text">
+                  <span class="pill-name">6. Fresh Graduate</span>
+                  <span class="pill-sub">Academic & Campus</span>
+                </div>
+              </button>
+
+              <button type="button" class="rb-format-pill rb-pill-more" onclick="ResumeBuilder.openTemplateModal()">
+                <i class="fa-solid fa-shapes"></i>
+                <div class="pill-text">
+                  <span class="pill-name">All 12 Styles</span>
+                  <span class="pill-sub">Browse Full Gallery</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Customization Settings Toolbar -->
+          <div class="rb-customizer-bar">
+            <div class="rb-control-group">
+              <span class="rb-control-label"><i class="fa-solid fa-font"></i> Typography:</span>
+              <select class="rb-select" id="rb-font-select" onchange="ResumeBuilder.setFont(this.value)">
+                <option value="jakarta" selected>Plus Jakarta Sans</option>
+                <option value="inter">Inter (Clean Modern)</option>
+                <option value="roboto">Roboto (Geometric)</option>
+                <option value="serif">Merriweather (Executive Serif)</option>
+                <option value="mono">JetBrains Mono (Developer)</option>
+              </select>
+            </div>
+
+            <div class="rb-control-group">
+              <span class="rb-control-label">Size:</span>
+              <select class="rb-select" id="rb-size-select" onchange="ResumeBuilder.setSize(this.value)">
+                <option value="compact">Compact (Fit 1-Page)</option>
+                <option value="normal" selected>Standard (13.5px)</option>
+                <option value="spacious">Spacious (15px)</option>
+              </select>
+            </div>
+
+            <div class="rb-control-group">
+              <span class="rb-control-label">Spacing:</span>
+              <select class="rb-select" id="rb-spacing-select" onchange="ResumeBuilder.setSpacing(this.value)">
+                <option value="compact">Compact Margins</option>
+                <option value="normal" selected>Balanced</option>
+                <option value="relaxed">Relaxed / Multi-Page</option>
+              </select>
+            </div>
+
+            <div class="rb-control-group">
+              <span class="rb-control-label"><i class="fa-solid fa-palette"></i> Palette:</span>
+              <div class="rb-color-palette">
+                <span class="rb-color-swatch active" data-color="#1e3a8a" style="background: #1e3a8a;" title="Executive Navy" onclick="ResumeBuilder.setColor('#1e3a8a')"></span>
+                <span class="rb-color-swatch" data-color="#2563eb" style="background: #2563eb;" title="Electric Blue" onclick="ResumeBuilder.setColor('#2563eb')"></span>
+                <span class="rb-color-swatch" data-color="#334155" style="background: #334155;" title="Slate Charcoal" onclick="ResumeBuilder.setColor('#334155')"></span>
+                <span class="rb-color-swatch" data-color="#059669" style="background: #059669;" title="Emerald Green" onclick="ResumeBuilder.setColor('#059669')"></span>
+                <span class="rb-color-swatch" data-color="#881337" style="background: #881337;" title="Deep Burgundy" onclick="ResumeBuilder.setColor('#881337')"></span>
+                <span class="rb-color-swatch" data-color="#4338ca" style="background: #4338ca;" title="Royal Indigo" onclick="ResumeBuilder.setColor('#4338ca')"></span>
+                <span class="rb-color-swatch" data-color="#0891b2" style="background: #0891b2;" title="Teal Cyan" onclick="ResumeBuilder.setColor('#0891b2')"></span>
+              </div>
+            </div>
+
+            <div class="rb-control-group" style="margin-left: auto;">
+              <button class="rb-icon-btn" title="Reset sample data" onclick="ResumeBuilder.resetSampleData()">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+              </button>
+              <button class="rb-icon-btn" title="Export JSON backup" onclick="ResumeBuilder.exportJSON()">
+                <i class="fa-solid fa-file-export"></i> Backup
+              </button>
+              <label class="rb-icon-btn" title="Import JSON backup" style="cursor: pointer; margin: 0;">
+                <i class="fa-solid fa-file-import"></i> Restore
+                <input type="file" accept=".json" style="display: none;" onchange="ResumeBuilder.importJSON(event)">
+              </label>
+              <button class="rb-icon-btn" title="Clear all fields" onclick="ResumeBuilder.clearAllData()">
+                <i class="fa-solid fa-eraser"></i> Clear
+              </button>
+            </div>
+
+            <div class="rb-save-status" id="rb-save-status-text">
+              <i class="fa-solid fa-circle-check" style="color: var(--accent-emerald);"></i> Local Draft (Browser Storage)
+            </div>
+          </div>
+
+          <!-- Workspace Main Two-Column Grid -->
+          <div class="rb-main-grid">
+            <!-- Left Column: Form Sections -->
+            <div class="rb-editor-panel" id="rb-form-container"></div>
+
+            <!-- Right Column: Live Sticky Preview Paper -->
+            <div class="rb-preview-column">
+              <div class="rb-preview-toolbar">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);"><i class="fa-solid fa-file-contract"></i> A4 Live Preview</span>
+                  <span class="badge badge-cyan" style="font-size: 0.72rem;">WYSIWYG</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <button class="rb-icon-btn" title="Zoom out" onclick="ResumeBuilder.setZoom(-0.1)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                  <span id="rb-zoom-val" style="font-size: 0.78rem; font-weight: 600; min-width: 42px; text-align: center;">100%</span>
+                  <button class="rb-icon-btn" title="Zoom in" onclick="ResumeBuilder.setZoom(0.1)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                  <button class="rb-icon-btn" title="Reset zoom" onclick="ResumeBuilder.setZoom(1)"><i class="fa-solid fa-arrows-rotate"></i></button>
+                </div>
+              </div>
+
+              <div class="rb-preview-viewport">
+                <div class="resume-paper tpl-modern" id="resume-paper-preview"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Template Selection Gallery Modal -->
+        <div class="rb-modal-backdrop" id="rb-template-modal">
+          <div class="rb-modal-container">
+            <div class="rb-modal-header">
+              <div>
+                <h3 style="font-size: 1.2rem; margin-bottom: 2px;">Choose Resume Template Style</h3>
+                <p class="page-subtitle" style="margin-bottom: 0;">12 unique layout structures tailored for tech roles, corporate ATS, and engineering domains</p>
+              </div>
+              <button class="action-icon-btn" onclick="ResumeBuilder.closeTemplateModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="rb-modal-body">
+              <div class="rb-template-card active" data-tpl="modern" onclick="ResumeBuilder.setTemplate('modern')">
+                <div class="rb-template-thumbnail">
+                  <div style="height: 6px; background: #1e3a8a; border-radius: 2px;"></div>
+                  <div class="rb-tpl-thumb-line header"></div>
+                  <div class="rb-tpl-thumb-line sub"></div>
+                  <div class="rb-tpl-thumb-line sec"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 80%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 70%;"></div>
+                </div>
+                <div class="rb-template-name">Modern Professional</div>
+                <div class="rb-template-desc">Clean navy header accent bar, 2-tone section dividers, and balanced modern layout.</div>
+                <span class="rb-template-tag">★ Most Popular</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="ats" onclick="ResumeBuilder.setTemplate('ats')">
+                <div class="rb-template-thumbnail" style="border: 1px solid #000;">
+                  <div class="rb-tpl-thumb-line header" style="width: 50%; margin: 0 auto; background: #000;"></div>
+                  <div class="rb-tpl-thumb-line sub" style="width: 60%; margin: 2px auto; background: #555;"></div>
+                  <div style="height: 1px; background: #000; margin: 4px 0;"></div>
+                  <div class="rb-tpl-thumb-line sec" style="width: 40%; background: #000;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 75%;"></div>
+                </div>
+                <div class="rb-template-name">ATS-Friendly</div>
+                <div class="rb-template-desc">Zero tables, zero graphics, pure linear text format with optimal parser keyword extraction.</div>
+                <span class="rb-template-tag">✓ Guaranteed ATS</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="minimal" onclick="ResumeBuilder.setTemplate('minimal')">
+                <div class="rb-template-thumbnail">
+                  <div class="rb-tpl-thumb-line header" style="font-weight: 300; width: 65%;"></div>
+                  <div class="rb-tpl-thumb-line sub" style="width: 35%;"></div>
+                  <div style="height: 0.5px; background: #cbd5e1; margin: 6px 0;"></div>
+                  <div class="rb-tpl-thumb-line sec" style="width: 30%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 90%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 65%;"></div>
+                </div>
+                <div class="rb-template-name">Minimal Clean</div>
+                <div class="rb-template-desc">Nordic minimalist aesthetic with generous breathing room and hairline dividers.</div>
+                <span class="rb-template-tag">Designers & UI</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="classic" onclick="ResumeBuilder.setTemplate('classic')">
+                <div class="rb-template-thumbnail">
+                  <div class="rb-tpl-thumb-line header" style="margin: 0 auto; width: 60%;"></div>
+                  <div class="rb-tpl-thumb-line sub" style="margin: 2px auto; width: 45%;"></div>
+                  <div style="height: 3px; border-bottom: 2px double #334155; margin: 4px 0;"></div>
+                  <div class="rb-tpl-thumb-line sec" style="width: 35%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 80%;"></div>
+                </div>
+                <div class="rb-template-name">Classic Corporate</div>
+                <div class="rb-template-desc">Traditional executive serif layout, centered headers, and double-line dividers.</div>
+                <span class="rb-template-tag">Fortune 500 & Finance</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="software" onclick="ResumeBuilder.setTemplate('software')">
+                <div class="rb-template-thumbnail" style="border-left: 4px solid #1e3a8a;">
+                  <div class="rb-tpl-thumb-line header" style="width: 70%;"></div>
+                  <div class="rb-tpl-thumb-line sub" style="width: 40%; font-family: monospace;"></div>
+                  <div class="rb-tpl-thumb-line sec" style="width: 50%; background: #0f172a;"></div>
+                  <div style="display: flex; gap: 3px; margin: 4px 0;">
+                    <span style="height: 6px; width: 22px; background: #e2e8f0; border-radius: 2px;"></span>
+                    <span style="height: 6px; width: 22px; background: #e2e8f0; border-radius: 2px;"></span>
+                    <span style="height: 6px; width: 22px; background: #e2e8f0; border-radius: 2px;"></span>
+                  </div>
+                </div>
+                <div class="rb-template-name">Software Developer</div>
+                <div class="rb-template-desc">Engineering focused with dedicated technical skills matrix, monospaced accents, and repo links.</div>
+                <span class="rb-template-tag">FAANG & Startups</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="fullstack" onclick="ResumeBuilder.setTemplate('fullstack')">
+                <div class="rb-template-thumbnail">
+                  <div style="display: flex; justify-content: space-between;">
+                    <div class="rb-tpl-thumb-line header" style="width: 50%;"></div>
+                    <div class="rb-tpl-thumb-line sub" style="width: 30%;"></div>
+                  </div>
+                  <div style="height: 2px; background: #2563eb; margin: 4px 0;"></div>
+                  <div class="rb-tpl-thumb-line sec" style="width: 45%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                </div>
+                <div class="rb-template-name">Full Stack Developer</div>
+                <div class="rb-template-desc">Dual frontend/backend architecture grouping, API scale highlights, and demo links.</div>
+                <span class="rb-template-tag">Web & Cloud Arch</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="data" onclick="ResumeBuilder.setTemplate('data')">
+                <div class="rb-template-thumbnail">
+                  <div class="rb-tpl-thumb-line header" style="width: 60%;"></div>
+                  <div style="background: rgba(37,99,235,0.1); height: 8px; border-radius: 2px; margin: 4px 0; width: 40%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 75%;"></div>
+                </div>
+                <div class="rb-template-name">Data Analyst</div>
+                <div class="rb-template-desc">Metrics-driven structure emphasizing SQL/Python, dashboards, and quantifiable business impact.</div>
+                <span class="rb-template-tag">Data & Business Intel</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="aiml" onclick="ResumeBuilder.setTemplate('aiml')">
+                <div class="rb-template-thumbnail">
+                  <div style="height: 4px; background: linear-gradient(90deg, #1e3a8a, #06b6d4); border-radius: 2px;"></div>
+                  <div class="rb-tpl-thumb-line header" style="width: 65%; margin-top: 4px;"></div>
+                  <div class="rb-tpl-thumb-line sec" style="width: 45%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                </div>
+                <div class="rb-template-name">AI/ML Engineer</div>
+                <div class="rb-template-desc">PyTorch/TensorFlow frameworks, MLOps, benchmark statistics, Kaggle, and publications.</div>
+                <span class="rb-template-tag">Machine Learning</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="creative" onclick="ResumeBuilder.setTemplate('creative')">
+                <div class="rb-template-thumbnail">
+                  <div style="background: linear-gradient(135deg, #1e3a8a, #3b82f6); height: 28px; border-radius: 4px; padding: 4px;">
+                    <div style="height: 5px; width: 50%; background: #fff; border-radius: 2px;"></div>
+                  </div>
+                  <div class="rb-tpl-thumb-line sec" style="width: 40%; margin-top: 4px;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                </div>
+                <div class="rb-template-name">Creative Modern</div>
+                <div class="rb-template-desc">Vibrant gradient header card, pill badges, and contemporary dynamic styling.</div>
+                <span class="rb-template-tag">Creative & Product</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="elegant" onclick="ResumeBuilder.setTemplate('elegant')">
+                <div class="rb-template-thumbnail" style="border: 1px solid #cbd5e1; padding: 6px;">
+                  <div class="rb-tpl-thumb-line header" style="margin: 0 auto; width: 65%;"></div>
+                  <div style="height: 1px; background: #cbd5e1; margin: 4px 0;"></div>
+                  <div class="rb-tpl-thumb-line sec" style="margin: 0 auto; width: 35%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 85%; margin-top: 4px;"></div>
+                </div>
+                <div class="rb-template-name">Elegant Professional</div>
+                <div class="rb-template-desc">Luxury typography, framed borders, and understated prestige for staff leads and directors.</div>
+                <span class="rb-template-tag">Senior Leadership</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="graduate" onclick="ResumeBuilder.setTemplate('graduate')">
+                <div class="rb-template-thumbnail" style="border-top: 4px solid #1e3a8a;">
+                  <div class="rb-tpl-thumb-line header" style="width: 60%;"></div>
+                  <div style="background: #f1f5f9; border-left: 2px solid #1e3a8a; height: 16px; margin: 4px 0; padding: 2px;">
+                    <div class="rb-tpl-thumb-line" style="width: 70%;"></div>
+                  </div>
+                  <div class="rb-tpl-thumb-line sec" style="width: 40%;"></div>
+                  <div class="rb-tpl-thumb-line" style="width: 80%;"></div>
+                </div>
+                <div class="rb-template-name">Fresh Graduate</div>
+                <div class="rb-template-desc">Education, GPA, coursework, academic projects, and internships prominently positioned.</div>
+                <span class="rb-template-tag">College & Entry Level</span>
+              </div>
+
+              <div class="rb-template-card" data-tpl="twocolumn" onclick="ResumeBuilder.setTemplate('twocolumn')">
+                <div class="rb-template-thumbnail" style="display: grid; grid-template-columns: 1fr 2fr; gap: 4px;">
+                  <div style="border-right: 1px solid #e2e8f0; padding-right: 2px;">
+                    <div class="rb-tpl-thumb-line header" style="width: 80%;"></div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 70%; margin-top: 4px;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 90%;"></div>
+                  </div>
+                  <div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 60%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 90%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 80%;"></div>
+                  </div>
+                </div>
+                <div class="rb-template-name">Two-Column Professional</div>
+                <div class="rb-template-desc">Sleek 2-column layout separating skills & education on the left from timeline on the right.</div>
+                <span class="rb-template-tag">High-Density 1-Page</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/resume-builder.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const user = await Auth.requireStudent();
+      if (!user) return;
+
+      Auth.renderNavigation("student", "resume-builder");
+      Auth.updateSidebarUI(user);
+
+      if (window.ResumeBuilder && typeof ResumeBuilder.init === "function") {
+        ResumeBuilder.init();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Code Editor & Compiler — HireReady</title>
+  <meta name="description" content="Interactive multi-language code compiler and algorithmic playground for student technical interview practice.">
+  
+  <style>
+    #auth-cloak {
+      position: fixed; inset: 0; background: #070913; z-index: 99999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'Inter', system-ui, sans-serif; color: #94a3b8;
+    }
+    .cloak-spinner {
+      width: 44px; height: 44px; border: 3px solid rgba(14, 165, 233, 0.2);
+      border-top-color: #0ea5e9; border-radius: 50%;
+      animation: cloakSpin 0.75s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes cloakSpin { to { transform: rotate(360deg); } }
+  </style>
+  <div id="auth-cloak">
+    <div class="cloak-spinner"></div>
+    <div style="font-size: 0.9rem; letter-spacing: 0.04em;">Verifying authorization...</div>
+  </div>
+
+  <link rel="stylesheet" href="../css/main.css?v=3.2">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.2">
+  <link rel="stylesheet" href="../css/student.css?v=3.2">
+  <link rel="stylesheet" href="../css/code-editor.css?v=3.2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- CodeMirror Editor Styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/nord.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css">
+
+  <!-- CodeMirror Editor Engine & Syntax Modes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-container">
+    <aside class="app-sidebar" id="app-sidebar">
+      <!-- Populated dynamically via Auth.renderNavigation('student', 'code-editor') -->
+    </aside>
+
+    <main class="app-main">
+      <header class="top-nav">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div style="font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-code" style="color: var(--accent-cyan);"></i>
+            <span>Interactive Code Sandbox</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+
+          <div class="header-profile-capsule" id="header-user-capsule" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+            <img class="header-avatar" id="header-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Profile">
+            <div class="header-user-meta">
+              <span class="header-user-name" id="header-user-name">Loading...</span>
+              <span class="header-user-role" id="header-user-role">Student</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim); margin-left: 4px;"></i>
+            
+            <div class="header-dropdown-menu" id="header-dropdown-menu"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-viewport" style="padding: 16px 20px;">
+        <div class="ide-container">
+          <!-- IDE Header & Controls Toolbar -->
+          <div class="ide-toolbar">
+            <div class="ide-toolbar-left">
+              <!-- Language Selector -->
+              <div class="ide-lang-selector-wrap">
+                <i class="fa-solid fa-code"></i>
+                <select class="ide-select" id="ide-language-select"></select>
+              </div>
+
+              <!-- Run Code Primary Action -->
+              <button class="ide-btn-run" id="ide-btn-run" onclick="CodeEditor.runCode()" title="Execute code (Ctrl + Enter)">
+                <i class="fa-solid fa-play"></i> Run Code
+              </button>
+
+              <!-- Challenge Reset -->
+              <button class="ide-btn-secondary" onclick="CodeEditor.resetStarterCode()" title="Reset to default algorithm starter challenge">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+              </button>
+
+              <!-- Clear Code -->
+              <button class="ide-btn-secondary" onclick="CodeEditor.clearCode()" title="Clear editor content">
+                <i class="fa-solid fa-trash-can"></i> Clear
+              </button>
+            </div>
+
+            <div class="ide-toolbar-right">
+              <!-- Editor Theme -->
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 0.78rem; color: var(--text-dim);">Theme:</span>
+                <select class="rb-select" style="padding: 4px 8px; font-size: 0.78rem;" onchange="CodeEditor.setTheme(this.value)">
+                  <option value="dracula" selected>Dracula</option>
+                  <option value="material-darker">Material Darker</option>
+                  <option value="nord">Nord</option>
+                  <option value="eclipse">Eclipse (Light)</option>
+                </select>
+              </div>
+
+              <!-- Font Size Controls -->
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <button class="rb-icon-btn" title="Decrease font size" onclick="CodeEditor.adjustFontSize(-1)">A-</button>
+                <span id="ide-font-size-val" style="font-size: 0.76rem; font-weight: 600; min-width: 32px; text-align: center;">14px</span>
+                <button class="rb-icon-btn" title="Increase font size" onclick="CodeEditor.adjustFontSize(1)">A+</button>
+              </div>
+
+              <!-- Copy Code -->
+              <button class="ide-btn-secondary" id="ide-btn-copy" onclick="CodeEditor.copyCode()" title="Copy code to clipboard">
+                <i class="fa-solid fa-copy"></i> Copy
+              </button>
+
+              <!-- Download Code -->
+              <button class="ide-btn-secondary" onclick="CodeEditor.downloadCode()" title="Download code as source file">
+                <i class="fa-solid fa-download"></i> Download
+              </button>
+            </div>
+          </div>
+
+          <!-- Workspace Grid (Editor Left, IO/Console Right) -->
+          <div class="ide-workspace-grid">
+            <!-- Left: Code Editor Box -->
+            <div class="ide-editor-box">
+              <div class="ide-tab-bar">
+                <div class="ide-tab-group">
+                  <div class="ide-file-tab">
+                    <i id="ide-tab-icon" class="fa-brands fa-python"></i>
+                    <span id="ide-tab-filename">solution.py</span>
+                  </div>
+                </div>
+                <div class="ide-tab-actions">
+                  <span style="font-size: 0.72rem; color: var(--text-dim); padding-right: 8px;">Press <kbd style="background: rgba(255,255,255,0.1); padding: 1px 4px; border-radius: 3px;">Ctrl + Enter</kbd> to run</span>
+                </div>
+              </div>
+
+              <div class="ide-cm-wrapper">
+                <textarea id="ide-editor-area"></textarea>
+              </div>
+
+              <div class="ide-status-bar">
+                <div class="ide-status-left">
+                  <span id="ide-status-cursor">Ln 1, Col 1</span>
+                  <span>Spaces: 4</span>
+                  <span>UTF-8</span>
+                </div>
+                <div class="ide-status-right">
+                  <span id="ide-status-lang">Python 3.11</span>
+                  <span class="ide-compiler-pill">
+                    <span class="ide-dot" id="ide-compiler-dot"></span>
+                    <span id="ide-status-compiler-desc">Compiler Engine Connected</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Stdin & Output Console Panel -->
+            <div class="ide-io-panel">
+              <div class="ide-stdin-box">
+                <div class="ide-stdin-header">
+                  <span><i class="fa-solid fa-terminal" style="color: var(--blue-400);"></i> Standard Input (stdin)</span>
+                  <span style="font-size: 0.72rem; font-weight: normal; color: var(--text-dim);">Optional command line input</span>
+                </div>
+                <textarea class="ide-stdin-textarea" id="ide-stdin-text" placeholder="Pass input lines here (e.g. for cin, Scanner, input(), etc.)..."></textarea>
+              </div>
+
+              <div class="ide-console-box">
+                <div class="ide-console-tabs">
+                  <div class="ide-tab-nav">
+                    <div class="ide-c-tab active" data-tab="stdout" onclick="CodeEditor.switchOutputTab('stdout')">
+                      <i class="fa-solid fa-terminal"></i> Program Output
+                    </div>
+                    <div class="ide-c-tab" data-tab="stderr" onclick="CodeEditor.switchOutputTab('stderr')">
+                      <i class="fa-solid fa-triangle-exclamation"></i> Diagnostics
+                      <span class="badge badge-rose" id="ide-err-tab-badge" style="display: none; font-size: 0.65rem; padding: 1px 5px; margin-left: 4px;">Errors</span>
+                    </div>
+                    <div class="ide-c-tab" data-tab="metrics" onclick="CodeEditor.switchOutputTab('metrics')">
+                      <i class="fa-solid fa-chart-simple"></i> Execution Stats
+                    </div>
+                  </div>
+                  <button class="rb-icon-btn" title="Clear console output" onclick="CodeEditor.clearOutput()">
+                    <i class="fa-solid fa-ban"></i>
+                  </button>
+                </div>
+
+                <div class="ide-console-viewport" id="ide-console-viewport">
+                  <div class="ide-empty-state">
+                    <i class="fa-solid fa-terminal"></i>
+                    <div>Click <strong>Run Code</strong> or press <kbd style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">Ctrl + Enter</kbd> to compile & execute.</div>
+                    <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 4px;">Real-time execution sandbox powered by Judge0 CE Compiler API</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/code-editor.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const student = await Auth.requireStudent();
+      if (!student) return;
+
+      Auth.renderNavigation("student", "code-editor");
+      Auth.updateSidebarUI(student);
+      Auth.setupHeaderProfileDropdown();
+      Auth.setupMobileDrawer();
+
+      if (window.CodeEditor && typeof window.CodeEditor.init === "function") {
+        window.CodeEditor.init();
+      }
+
+      Auth.revealPage();
+    });
+  </script>
+</body>
+</html>

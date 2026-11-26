@@ -1,0 +1,777 @@
+/* ==========================================================================
+   HireReady - Student Dashboard & Profile Styling (student.css)
+   ========================================================================== */
+
+.student-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 1024px) {
+  .student-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.practice-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.practice-card {
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+}
+
+.practice-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(129, 140, 248, 0.35);
+  background: rgba(99, 102, 241, 0.05);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+}
+
+.practice-card i {
+  font-size: 1.8rem;
+  color: var(--blue-400);
+}
+
+/* Enrolled Course Card */
+.enrolled-course-item {
+  padding: 20px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  border-radius: var(--radius-md);
+}
+
+.enrolled-course-thumb {
+  width: 110px;
+  height: 80px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--navy-800);
+  border: 1px solid var(--card-border);
+}
+
+/* Profile 2-Column Responsive Layout */
+.profile-layout-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .profile-layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-card-left {
+  padding: 28px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-avatar-wrapper {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.profile-avatar-img {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 3px solid var(--blue-500);
+  background: var(--navy-800);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  display: block;
+}
+
+.profile-photo-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  justify-content: center;
+}
+
+.profile-completion-meter {
+  width: 100%;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--card-border);
+  text-align: left;
+}
+
+.profile-form-card {
+  padding: 28px;
+}
+
+/* --- Resume Formats Showcase in Student Dashboard --- */
+.resume-formats-section {
+  margin-bottom: 32px;
+}
+
+.resume-formats-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.resume-formats-header .section-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--blue-400);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resume-formats-header .section-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 2px 0;
+}
+
+.resume-formats-header .section-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+.resume-format-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.resume-format-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+  position: relative;
+  backdrop-filter: blur(12px);
+}
+
+.resume-format-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+}
+
+.resume-format-card.card-modern:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 14px 30px rgba(59, 130, 246, 0.2);
+}
+
+.resume-format-card.card-ats:hover {
+  border-color: #10b981;
+  box-shadow: 0 14px 30px rgba(16, 185, 129, 0.2);
+}
+
+.resume-format-card.card-twocol:hover {
+  border-color: #a855f7;
+  box-shadow: 0 14px 30px rgba(168, 85, 247, 0.2);
+}
+
+.resume-format-card.card-minimal:hover {
+  border-color: #f59e0b;
+  box-shadow: 0 14px 30px rgba(245, 158, 11, 0.2);
+}
+
+/* Card Top Visual Banner */
+.rfc-top-banner {
+  padding: 16px 18px 12px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.rfc-format-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.rfc-icon-bubble {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  transition: transform 0.25s ease;
+}
+
+.resume-format-card:hover .rfc-icon-bubble {
+  transform: scale(1.1);
+}
+
+.rfc-icon-bubble.blue {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+}
+
+.rfc-icon-bubble.emerald {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+}
+
+.rfc-icon-bubble.purple {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+}
+
+.rfc-icon-bubble.amber {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+}
+
+/* Card Body */
+.rfc-body {
+  padding: 16px 18px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.rfc-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 6px 0;
+}
+
+.rfc-desc {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  line-height: 1.45;
+  margin: 0 0 14px 0;
+}
+
+.rfc-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.rfc-feature-item {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rfc-feature-item i {
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+
+.text-blue { color: #60a5fa; }
+.text-emerald { color: #34d399; }
+.text-purple { color: #c084fc; }
+.text-amber { color: #fbbf24; }
+
+.badge-purple {
+  color: #c084fc;
+  background: rgba(192, 132, 252, 0.12);
+  border: 1px solid rgba(192, 132, 252, 0.25);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.badge-amber {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* Card Action Button */
+.rfc-action {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.rfc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(99, 102, 241, 0.08);
+  color: #818cf8;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.resume-format-card:hover .rfc-btn {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff;
+  border-color: rgba(165, 180, 252, 0.3);
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+}
+
+/* ==========================================================================
+   Actual ATS Score & Resume Upload / Update Console
+   ========================================================================== */
+
+.ats-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 22px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 960px) {
+  .ats-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ats-score-card {
+  padding: 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.ats-score-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6366f1, #34d399, #38bdf8);
+}
+
+.ats-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ats-score-main-flex {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.ats-score-dial {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, var(--accent-emerald-subtle) 0%, var(--card-bg) 80%);
+  border: 3px solid var(--accent-emerald);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.18);
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.ats-score-dial.score-warn {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.18);
+  background: radial-gradient(circle, var(--accent-amber-subtle) 0%, var(--card-bg) 80%);
+}
+
+.ats-score-dial.score-danger {
+  border-color: var(--accent-rose);
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.18);
+  background: radial-gradient(circle, var(--accent-rose-subtle) 0%, var(--card-bg) 80%);
+}
+
+.ats-score-dial.score-empty {
+  border: 2px dashed var(--card-border);
+  box-shadow: none;
+  background: var(--bg-tertiary);
+}
+
+.ats-dial-num {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-main);
+}
+
+.ats-dial-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+.ats-meta-details {
+  flex: 1;
+  min-width: 200px;
+}
+
+.ats-breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ats-cat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ats-cat-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ats-cat-label-row span:first-child {
+  color: var(--text-muted);
+}
+
+.ats-cat-label-row span:last-child {
+  color: var(--text-main);
+}
+
+.ats-cat-bar-track {
+  height: 6px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.ats-cat-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, #4f46e5, #818cf8);
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ats-cat-bar-fill.fill-emerald {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.ats-cat-bar-fill.fill-amber {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.ats-cat-bar-fill.fill-rose {
+  background: linear-gradient(90deg, #f43f5e, #fb7185);
+}
+
+/* Resume Upload & Update Card */
+.resume-upload-card {
+  padding: 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.resume-dropzone {
+  border: 2px dashed rgba(99, 102, 241, 0.3);
+  background: var(--accent-blue-subtle);
+  border-radius: var(--radius-md);
+  padding: 28px 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.resume-dropzone:hover,
+.resume-dropzone.drag-active {
+  border-color: var(--blue-500);
+  background: rgba(99, 102, 241, 0.08);
+  transform: translateY(-2px);
+}
+
+.resume-dropzone i.drop-icon {
+  font-size: 2.2rem;
+  color: var(--blue-500);
+  margin-bottom: 4px;
+  transition: transform 0.25s ease;
+}
+
+.resume-dropzone:hover i.drop-icon {
+  transform: translateY(-3px);
+}
+
+.file-selected-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--accent-emerald-subtle);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+  font-size: 0.82rem;
+}
+
+/* ==========================================================================
+   Placement & Career Roadmap Styling ("Kya Karna Chahiye & Kis Course Se Kya Hoga")
+   ========================================================================== */
+
+.roadmap-section {
+  margin-bottom: 36px;
+}
+
+.roadmap-header {
+  margin-bottom: 20px;
+}
+
+.roadmap-timeline-container {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.roadmap-stage-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  position: relative;
+  transition: all 0.25s ease;
+}
+
+.roadmap-stage-card:hover {
+  border-color: rgba(99, 102, 241, 0.35);
+  box-shadow: var(--shadow-md);
+}
+
+.roadmap-stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.roadmap-stage-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.roadmap-stage-num-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.roadmap-stage-num-badge.stage-1 {
+  background: var(--accent-blue-subtle);
+  color: var(--blue-600);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+.roadmap-stage-num-badge.stage-2 {
+  background: var(--accent-emerald-subtle);
+  color: var(--accent-emerald);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.roadmap-stage-num-badge.stage-3 {
+  background: var(--accent-purple-subtle);
+  color: var(--accent-purple);
+  border: 1px solid rgba(124, 58, 237, 0.25);
+}
+
+.roadmap-stage-num-badge.stage-4 {
+  background: var(--accent-amber-subtle);
+  color: var(--accent-amber);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+}
+
+.roadmap-stage-num-badge.stage-5 {
+  background: var(--accent-rose-subtle);
+  color: var(--accent-rose);
+  border: 1px solid rgba(244, 63, 94, 0.25);
+}
+
+.roadmap-dual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 820px) {
+  .roadmap-dual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.roadmap-box-kya {
+  background: var(--bg-main);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.roadmap-box-kya-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--blue-600);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.roadmap-box-kya-content {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.roadmap-box-kya-content ul {
+  padding-left: 18px;
+  margin: 6px 0 0 0;
+}
+
+.roadmap-box-kya-content li {
+  margin-bottom: 4px;
+}
+
+.roadmap-box-hoga {
+  background: linear-gradient(135deg, var(--accent-emerald-subtle) 0%, var(--accent-blue-subtle) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.roadmap-box-hoga-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.roadmap-box-hoga-content {
+  font-size: 0.84rem;
+  color: var(--text-main);
+  line-height: 1.55;
+}
+
+.roadmap-course-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--accent-emerald-subtle);
+  color: var(--accent-emerald);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.roadmap-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+}
+
+

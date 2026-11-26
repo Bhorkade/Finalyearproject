@@ -1,0 +1,1222 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HireReady AI - Ultimate Career Launchpad & Tech Skills Platform</title>
+  <meta name="description" content="All-in-one AI career readiness platform featuring ATS resume scoring, mock interview video simulation, real-time code editor, LMS courses, and job portal.">
+  <style>
+    #auth-cloak {
+      position: fixed; inset: 0; background: #070913; z-index: 99999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: 'Inter', system-ui, sans-serif; color: #94a3b8;
+    }
+    .cloak-spinner {
+      width: 44px; height: 44px; border: 3px solid rgba(14, 165, 233, 0.2);
+      border-top-color: #0ea5e9; border-radius: 50%;
+      animation: cloakSpin 0.75s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes cloakSpin { to { transform: rotate(360deg); } }
+  </style>
+  <div id="auth-cloak">
+    <div class="cloak-spinner"></div>
+    <div style="font-size: 0.9rem; letter-spacing: 0.04em;">Directing to your portal...</div>
+  </div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    (async function() {
+      try {
+        const user = await Auth.verifyAccess();
+        if (user && user.role === "owner") {
+          window.location.replace("pages/owner-dashboard.html");
+          return;
+        }
+        if (user && user.role === "student") {
+          window.location.replace("pages/student-dashboard.html");
+          return;
+        }
+        window.location.replace("pages/login.html");
+      } catch (e) {
+        window.location.replace("pages/login.html");
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/student.css">
+  <link rel="stylesheet" href="css/resume-builder.css">
+  <link rel="stylesheet" href="css/code-editor.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- CodeMirror Editor Styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/nord.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- html2pdf for Direct Client-Side Vector PDF Downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <!-- CodeMirror Editor Engine & Syntax Modes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+</head>
+<body>
+  <!-- Mobile Drawer Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <a href="index.html" class="logo-container" style="text-decoration: none; gap: 8px;">
+          <img src="assets/images/logo-transparent.png" class="brand-logo-img light-logo" alt="HireReady">
+          <img src="assets/images/logo-dark.png" class="brand-logo-img dark-logo" alt="HireReady">
+        </a>
+        <button class="action-icon-btn d-lg-none" id="close-sidebar-btn" aria-label="Close sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-group-title">Overview</div>
+        <a class="nav-item active" data-page="home"><i class="fa-solid fa-house"></i> Home / Portal</a>
+        <a class="nav-item" href="pages/student-dashboard.html"><i class="fa-solid fa-chart-pie"></i> Student Dashboard</a>
+        <a class="nav-item" href="pages/owner-dashboard.html"><i class="fa-solid fa-crown" style="color: var(--accent-amber);"></i> Owner Dashboard</a>
+        <a class="nav-item" href="pages/login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+        <a class="nav-item" href="pages/register.html"><i class="fa-solid fa-user-plus"></i> Student Registration</a>
+
+        <div class="menu-group-title">LMS & Practice</div>
+        <a class="nav-item" href="pages/courses.html"><i class="fa-solid fa-graduation-cap"></i> Courses / LMS</a>
+        <a class="nav-item" data-page="code-editor"><i class="fa-solid fa-code"></i> Online Code Editor</a>
+        <a class="nav-item" data-page="mock-tests"><i class="fa-solid fa-list-check"></i> Mock Tests (Quiz)</a>
+
+        <div class="menu-group-title">Career Acceleration</div>
+        <a class="nav-item" data-page="resume-builder"><i class="fa-solid fa-file-pen"></i> Resume Builder</a>
+        <a class="nav-item" data-page="ats-checker"><i class="fa-solid fa-file-shield"></i> ATS Resume Checker</a>
+        <a class="nav-item" data-page="mock-interview"><i class="fa-solid fa-video"></i> AI Mock Interview</a>
+        <a class="nav-item" data-page="chatbot"><i class="fa-solid fa-robot"></i> AI Career Chatbot</a>
+        <a class="nav-item" data-page="jobs"><i class="fa-solid fa-briefcase"></i> Job Portal</a>
+
+        <div class="menu-group-title">Community & Management</div>
+        <a class="nav-item" data-page="community"><i class="fa-solid fa-comments"></i> Community Forum</a>
+        <a class="nav-item" href="pages/course-management.html"><i class="fa-solid fa-book-bookmark"></i> Course CMS</a>
+        <a class="nav-item" href="pages/students.html"><i class="fa-solid fa-users"></i> Students Directory</a>
+        <a class="nav-item" href="pages/login-history.html"><i class="fa-solid fa-clock-rotate-left"></i> Login Audit</a>
+        <a class="nav-item" href="pages/profile.html"><i class="fa-solid fa-gear"></i> Profile & Settings</a>
+      </nav>
+
+      <div class="sidebar-user">
+        <img id="user-avatar-mini" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80" alt="User Avatar">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name-mini">HireReady Learner</div>
+          <div class="sidebar-user-role" id="user-role-mini">Full-Stack Candidate</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport Shell -->
+    <main class="app-main">
+      
+      <!-- Top Bar -->
+      <header class="top-nav">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass" style="color: var(--text-dim);"></i>
+            <input type="text" id="global-search-input" placeholder="Search courses, jobs, tools...">
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn btn-primary btn-sm" id="top-quick-ats-btn" onclick="switchSection('ats-checker')"><i class="fa-solid fa-wand-magic-sparkles"></i> ATS Score Scan</button>
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+
+          <!-- Interactive Header Profile Dropdown -->
+          <div class="header-profile-capsule" id="header-user-capsule" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
+            <img class="header-avatar" id="header-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Profile">
+            <div class="header-user-meta">
+              <span class="header-user-name" id="header-user-name">Guest</span>
+              <span class="header-user-role" id="header-user-role">Student</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim); margin-left: 4px;"></i>
+            
+            <div class="header-dropdown-menu" id="header-dropdown-menu">
+              <!-- Dynamically populated by Auth.setupHeaderProfileDropdown() -->
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Sections Viewport -->
+      <div class="content-viewport">
+
+        <!-- SECTION 1: Landing / Home -->
+        <section class="page-view active" id="page-home">
+          <div class="dash-banner" style="padding: 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 28px;">
+            <div style="max-width: 600px;">
+              <span class="badge badge-cyan" style="margin-bottom: 16px;"><i class="fa-solid fa-sparkles"></i> AI-Powered Career Platform</span>
+              <h1 style="font-size: 2.2rem; font-weight: 800; line-height: 1.25; margin-bottom: 16px;">From Learning to Hired with <span class="gradient-text">HireReady AI</span></h1>
+              <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 24px;">Accelerate your tech career with real-time ATS resume scoring, AI mock interview room simulation, interactive code challenges, LMS masterclasses, and direct FAANG job matches.</p>
+              <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <a href="pages/register.html" class="btn btn-primary btn-lg"><i class="fa-solid fa-user-plus"></i> Student Registration</a>
+                <a href="pages/login.html" class="btn btn-secondary btn-lg"><i class="fa-solid fa-right-to-bracket"></i> Sign In to Account</a>
+                <a href="pages/courses.html" class="btn btn-secondary btn-lg"><i class="fa-solid fa-graduation-cap"></i> LMS Courses</a>
+              </div>
+            </div>
+
+            <!-- Prominent Fast Auth Box -->
+            <div class="glass-card" style="padding: 24px; min-width: 290px; flex: 1; max-width: 360px; border-color: rgba(6, 182, 212, 0.35);">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <div class="logo-icon" style="width: 34px; height: 34px; font-size: 0.95rem;"><i class="fa-solid fa-shield-halved"></i></div>
+                <div>
+                  <h3 style="font-size: 1.05rem; margin: 0;">Platform Access</h3>
+                  <div style="font-size: 0.75rem; color: var(--text-dim);">Secure MongoDB Authentication</div>
+                </div>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">Sign in to your dashboard or create a new student candidate account.</p>
+              
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="pages/login.html" class="btn btn-primary" style="width: 100%;">
+                  <i class="fa-solid fa-right-to-bracket"></i> Sign In to Account
+                </a>
+                <a href="pages/register.html" class="btn btn-secondary" style="width: 100%;">
+                  <i class="fa-solid fa-user-plus"></i> Student Registration
+                </a>
+              </div>
+
+              <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--card-border); text-align: center;">
+                <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; margin-bottom: 8px;">Platform Administrator:</div>
+                <a href="pages/owner-login.html" class="btn btn-secondary btn-sm" style="width: 100%; border-color: rgba(245, 158, 11, 0.35); color: #f59e0b;">
+                  <i class="fa-solid fa-shield-halved"></i> Owner Portal Gateway
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Navigation Hub -->
+          <h3 style="margin: 28px 0 16px;"><i class="fa-solid fa-compass" style="color: var(--accent-cyan);"></i> Explore Platform Hubs</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 32px;">
+            <a href="pages/student-dashboard.html" class="glass-card" style="padding: 20px; display: block;">
+              <i class="fa-solid fa-chart-pie" style="font-size: 1.8rem; color: var(--accent-cyan); margin-bottom: 10px;"></i>
+              <h4 style="font-size: 1.05rem; margin-bottom: 4px;">Student Dashboard</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted);">Enrolled masterclasses, learning progress, study streaks.</p>
+            </a>
+
+            <a href="pages/owner-dashboard.html" class="glass-card" style="padding: 20px; display: block;">
+              <i class="fa-solid fa-crown" style="font-size: 1.8rem; color: var(--accent-amber); margin-bottom: 10px;"></i>
+              <h4 style="font-size: 1.05rem; margin-bottom: 4px;">Owner Dashboard</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted);">Real-time MongoDB statistics, active users, audit logs.</p>
+            </a>
+
+            <a href="pages/course-management.html" class="glass-card" style="padding: 20px; display: block;">
+              <i class="fa-solid fa-book-bookmark" style="font-size: 1.8rem; color: var(--accent-purple); margin-bottom: 10px;"></i>
+              <h4 style="font-size: 1.05rem; margin-bottom: 4px;">Course Management</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted);">Add, edit, delete, publish, and unpublish courses.</p>
+            </a>
+
+            <a href="pages/students.html" class="glass-card" style="padding: 20px; display: block;">
+              <i class="fa-solid fa-users" style="font-size: 1.8rem; color: var(--accent-emerald); margin-bottom: 10px;"></i>
+              <h4 style="font-size: 1.05rem; margin-bottom: 4px;">Student Directory</h4>
+              <p style="font-size: 0.82rem; color: var(--text-muted);">Candidate registry, login counts, and account status.</p>
+            </a>
+          </div>
+
+          <!-- Feature Cards Grid -->
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Interactive Career Acceleration Suite</h2>
+              <p class="page-subtitle">Built specifically for software engineers, data scientists, and digital professionals.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+            <div class="glass-card" onclick="switchSection('ats-checker')" style="padding: 24px; cursor: pointer;">
+              <i class="fa-solid fa-file-shield" style="font-size: 2rem; color: var(--accent-cyan); margin-bottom: 14px; display: block;"></i>
+              <h3 style="margin-bottom: 8px;">AI ATS Resume Analyzer</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Instant parsing of your CV against target job descriptions with keyword gap breakdown.</p>
+            </div>
+
+            <div class="glass-card" onclick="switchSection('mock-interview')" style="padding: 24px; cursor: pointer;">
+              <i class="fa-solid fa-video" style="font-size: 2rem; color: var(--accent-purple); margin-bottom: 14px; display: block;"></i>
+              <h3 style="margin-bottom: 8px;">Interactive Video Interviews</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Simulate video/audio interview rounds with active voice waveform tracking and feedback reports.</p>
+            </div>
+
+            <div class="glass-card" onclick="switchSection('code-editor')" style="padding: 24px; cursor: pointer;">
+              <i class="fa-solid fa-code" style="font-size: 2rem; color: var(--accent-emerald); margin-bottom: 14px; display: block;"></i>
+              <h3 style="margin-bottom: 8px;">Online IDE Sandbox</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Solve algorithmic problems directly in browser with multi-language runtime execution.</p>
+            </div>
+
+            <div class="glass-card" onclick="switchSection('mock-tests')" style="padding: 24px; cursor: pointer;">
+              <i class="fa-solid fa-list-check" style="font-size: 2rem; color: var(--accent-amber); margin-bottom: 14px; display: block;"></i>
+              <h3 style="margin-bottom: 8px;">Timed Technical Quizzes</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Timed mock screening tests for JavaScript, Data Structures, and System Design.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: ATS Resume Checker -->
+        <section class="page-view" id="page-ats-checker" style="display: none;">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">ATS Resume Checker</h2>
+              <p class="page-subtitle">Analyze how Applicant Tracking Systems parse your application</p>
+            </div>
+          </div>
+
+          <div style="max-width: 800px; margin: 0 auto;">
+            <div class="glass-card" style="padding: 40px; text-align: center; cursor: pointer; border: 2px dashed var(--accent-cyan); margin-bottom: 24px;" onclick="App.runAtsScan()">
+              <i class="fa-solid fa-cloud-arrow-up" style="font-size: 3rem; color: var(--accent-cyan); margin-bottom: 16px;"></i>
+              <h3>Click to Scan Resume with AI ATS Analyzer</h3>
+              <p class="page-subtitle">Simulates parsing, keyword matching, and structure evaluation</p>
+              <button class="btn btn-primary" style="margin-top: 16px;"><i class="fa-solid fa-magnifying-glass-chart"></i> Run Real Scan</button>
+            </div>
+
+            <div class="glass-card" style="padding: 32px;" id="ats-result-card">
+              <div style="text-align: center; margin-bottom: 28px;">
+                <div class="ats-score-meter">
+                  <canvas id="atsScoreChart" width="160" height="160"></canvas>
+                  <div style="position: absolute; font-size: 2.2rem; font-weight: 800; color: var(--accent-cyan);" id="ats-score-text">88</div>
+                </div>
+                <h3>ATS Match Grade: <span style="color: var(--accent-emerald);">Strong Match</span></h3>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div style="padding: 16px; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius-sm); border: 1px solid rgba(16, 185, 129, 0.3);">
+                  <h4 style="color: var(--accent-emerald); margin-bottom: 8px;"><i class="fa-solid fa-circle-check"></i> Matched Keywords</h4>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    <span class="badge badge-emerald">React</span>
+                    <span class="badge badge-emerald">Node.js</span>
+                    <span class="badge badge-emerald">TypeScript</span>
+                    <span class="badge badge-emerald">REST API</span>
+                    <span class="badge badge-emerald">MongoDB</span>
+                  </div>
+                </div>
+
+                <div style="padding: 16px; background: rgba(244, 63, 94, 0.1); border-radius: var(--radius-sm); border: 1px solid rgba(244, 63, 94, 0.3);">
+                  <h4 style="color: var(--accent-rose); margin-bottom: 8px;"><i class="fa-solid fa-circle-exclamation"></i> Missing Keywords</h4>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    <span class="badge badge-rose">GraphQL</span>
+                    <span class="badge badge-rose">CI/CD Pipeline</span>
+                    <span class="badge badge-rose">Kubernetes</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: Professional Resume Builder -->
+        <section class="page-view" id="page-resume-builder" style="display: none;">
+          <div class="rb-container">
+            <!-- Top Action Header -->
+            <div class="rb-top-bar">
+              <div>
+                <h2 class="page-title" style="margin-bottom: 2px;">Professional Resume Builder</h2>
+                <p class="page-subtitle" style="margin-bottom: 0;">Multiple industry resume formats & export types with instant live preview</p>
+              </div>
+              <div class="rb-bar-right">
+                <button class="btn btn-secondary" onclick="ResumeBuilder.openTemplateModal()">
+                  <i class="fa-solid fa-shapes"></i> <span id="rb-active-tpl-name">Modern Professional</span>
+                </button>
+                <button class="btn btn-secondary" onclick="ResumeBuilder.loadFromUserProfile()" title="Autofill from logged in student profile">
+                  <i class="fa-solid fa-cloud-arrow-down"></i> Autofill Profile
+                </button>
+                <button class="btn btn-secondary" onclick="ResumeBuilder.saveDraft(true)" title="Save draft locally in browser storage">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Draft
+                </button>
+                <button class="btn btn-secondary" id="rb-btn-preview-mode" onclick="ResumeBuilder.togglePreviewMode()">
+                  <i class="fa-solid fa-eye"></i> Fullscreen
+                </button>
+                <button class="btn btn-primary" onclick="ResumeBuilder.downloadPDF()" title="Instant high-resolution PDF file download">
+                  <i class="fa-solid fa-file-pdf"></i> Download PDF
+                </button>
+
+                <!-- Multi-Format Export Dropdown -->
+                <div class="rb-export-dropdown-wrapper">
+                  <button class="btn btn-secondary" id="rb-btn-export-toggle" onclick="ResumeBuilder.toggleExportMenu(event)">
+                    <i class="fa-solid fa-download"></i> Export Formats <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; margin-left: 4px;"></i>
+                  </button>
+                  <div class="rb-export-menu" id="rb-export-menu">
+                    <button class="rb-export-item" onclick="ResumeBuilder.downloadPDF()">
+                      <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                      <span>PDF Document (.pdf)</span>
+                    </button>
+                    <button class="rb-export-item" onclick="ResumeBuilder.downloadWord()">
+                      <i class="fa-solid fa-file-word" style="color: #3b82f6;"></i>
+                      <span>Word Document (.doc)</span>
+                    </button>
+                    <button class="rb-export-item" onclick="ResumeBuilder.downloadPlainText()">
+                      <i class="fa-solid fa-file-lines" style="color: #10b981;"></i>
+                      <span>Plain Text ATS (.txt)</span>
+                    </button>
+                    <button class="rb-export-item" onclick="ResumeBuilder.copyPlainText()">
+                      <i class="fa-solid fa-clipboard" style="color: #a855f7;"></i>
+                      <span>Copy ATS Plain Text</span>
+                    </button>
+                    <button class="rb-export-item" onclick="ResumeBuilder.downloadHTML()">
+                      <i class="fa-solid fa-code" style="color: #f59e0b;"></i>
+                      <span>Standalone Web (.html)</span>
+                    </button>
+                    <div class="rb-export-divider"></div>
+                    <button class="rb-export-item" onclick="ResumeBuilder.printResume()">
+                      <i class="fa-solid fa-print" style="color: #64748b;"></i>
+                      <span>Print / Vector PDF</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prominent Format Selector Ribbon -->
+            <div class="rb-format-ribbon">
+              <div class="rb-format-ribbon-header">
+                <span class="rb-format-ribbon-title"><i class="fa-solid fa-layer-group"></i> Resume Format:</span>
+                <span class="rb-format-active-tag" id="rb-format-active-pill"><i class="fa-solid fa-circle-check"></i> Active Format: <strong>Modern Tech</strong></span>
+              </div>
+              <div class="rb-format-pills">
+                <button type="button" class="rb-format-pill active" data-format="modern" onclick="ResumeBuilder.setTemplate('modern')">
+                  <i class="fa-solid fa-laptop-code"></i>
+                  <div class="pill-text">
+                    <span class="pill-name">1. Modern Tech</span>
+                    <span class="pill-sub">Executive Tech Standard</span>
+                  </div>
+                </button>
+
+                <button type="button" class="rb-format-pill" data-format="ats" onclick="ResumeBuilder.setTemplate('ats')">
+                  <i class="fa-solid fa-file-lines"></i>
+                  <div class="pill-text">
+                    <span class="pill-name">2. Harvard ATS</span>
+                    <span class="pill-sub">100% Guaranteed ATS</span>
+                  </div>
+                </button>
+
+                <button type="button" class="rb-format-pill" data-format="twocolumn" onclick="ResumeBuilder.setTemplate('twocolumn')">
+                  <i class="fa-solid fa-table-columns"></i>
+                  <div class="pill-text">
+                    <span class="pill-name">3. Two-Column</span>
+                    <span class="pill-sub">High-Density 1-Page</span>
+                  </div>
+                </button>
+
+                <button type="button" class="rb-format-pill" data-format="minimal" onclick="ResumeBuilder.setTemplate('minimal')">
+                  <i class="fa-solid fa-feather-pointed"></i>
+                  <div class="pill-text">
+                    <span class="pill-name">4. Minimalist</span>
+                    <span class="pill-sub">Nordic Clean Whitespace</span>
+                  </div>
+                </button>
+
+                <button type="button" class="rb-format-pill" data-format="classic" onclick="ResumeBuilder.setTemplate('classic')">
+                  <i class="fa-solid fa-landmark"></i>
+                  <div class="pill-text">
+                    <span class="pill-name">5. Executive Classic</span>
+                    <span class="pill-sub">Fortune 500 Serif</span>
+                  </div>
+                </button>
+
+                <button type="button" class="rb-format-pill" data-format="graduate" onclick="ResumeBuilder.setTemplate('graduate')">
+                  <i class="fa-solid fa-user-graduate"></i>
+                  <div class="pill-text">
+                    <span class="pill-name">6. Fresh Graduate</span>
+                    <span class="pill-sub">Academic & Campus</span>
+                  </div>
+                </button>
+
+                <button type="button" class="rb-format-pill rb-pill-more" onclick="ResumeBuilder.openTemplateModal()">
+                  <i class="fa-solid fa-shapes"></i>
+                  <div class="pill-text">
+                    <span class="pill-name">All 12 Styles</span>
+                    <span class="pill-sub">Browse Full Gallery</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Customization Settings Toolbar -->
+            <div class="rb-customizer-bar">
+              <div class="rb-control-group">
+                <span class="rb-control-label"><i class="fa-solid fa-font"></i> Typography:</span>
+                <select class="rb-select" id="rb-font-select" onchange="ResumeBuilder.setFont(this.value)">
+                  <option value="jakarta" selected>Plus Jakarta Sans</option>
+                  <option value="inter">Inter (Clean Modern)</option>
+                  <option value="roboto">Roboto (Geometric)</option>
+                  <option value="serif">Merriweather (Executive Serif)</option>
+                  <option value="mono">JetBrains Mono (Developer)</option>
+                </select>
+              </div>
+
+              <div class="rb-control-group">
+                <span class="rb-control-label">Size:</span>
+                <select class="rb-select" id="rb-size-select" onchange="ResumeBuilder.setSize(this.value)">
+                  <option value="compact">Compact (Fit 1-Page)</option>
+                  <option value="normal" selected>Standard (13.5px)</option>
+                  <option value="spacious">Spacious (15px)</option>
+                </select>
+              </div>
+
+              <div class="rb-control-group">
+                <span class="rb-control-label">Spacing:</span>
+                <select class="rb-select" id="rb-spacing-select" onchange="ResumeBuilder.setSpacing(this.value)">
+                  <option value="compact">Compact Margins</option>
+                  <option value="normal" selected>Balanced</option>
+                  <option value="relaxed">Relaxed / Multi-Page</option>
+                </select>
+              </div>
+
+              <div class="rb-control-group">
+                <span class="rb-control-label"><i class="fa-solid fa-palette"></i> Palette:</span>
+                <div class="rb-color-palette">
+                  <span class="rb-color-swatch active" data-color="#1e3a8a" style="background: #1e3a8a;" title="Executive Navy" onclick="ResumeBuilder.setColor('#1e3a8a')"></span>
+                  <span class="rb-color-swatch" data-color="#2563eb" style="background: #2563eb;" title="Electric Blue" onclick="ResumeBuilder.setColor('#2563eb')"></span>
+                  <span class="rb-color-swatch" data-color="#334155" style="background: #334155;" title="Slate Charcoal" onclick="ResumeBuilder.setColor('#334155')"></span>
+                  <span class="rb-color-swatch" data-color="#059669" style="background: #059669;" title="Emerald Green" onclick="ResumeBuilder.setColor('#059669')"></span>
+                  <span class="rb-color-swatch" data-color="#881337" style="background: #881337;" title="Deep Burgundy" onclick="ResumeBuilder.setColor('#881337')"></span>
+                  <span class="rb-color-swatch" data-color="#4338ca" style="background: #4338ca;" title="Royal Indigo" onclick="ResumeBuilder.setColor('#4338ca')"></span>
+                  <span class="rb-color-swatch" data-color="#0891b2" style="background: #0891b2;" title="Teal Cyan" onclick="ResumeBuilder.setColor('#0891b2')"></span>
+                </div>
+              </div>
+
+              <div class="rb-control-group" style="margin-left: auto;">
+                <button class="rb-icon-btn" title="Reset sample data" onclick="ResumeBuilder.resetSampleData()">
+                  <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+                <button class="rb-icon-btn" title="Export JSON backup" onclick="ResumeBuilder.exportJSON()">
+                  <i class="fa-solid fa-file-export"></i> Backup
+                </button>
+                <label class="rb-icon-btn" title="Import JSON backup" style="cursor: pointer; margin: 0;">
+                  <i class="fa-solid fa-file-import"></i> Restore
+                  <input type="file" accept=".json" style="display: none;" onchange="ResumeBuilder.importJSON(event)">
+                </label>
+                <button class="rb-icon-btn" title="Clear all fields" onclick="ResumeBuilder.clearAllData()">
+                  <i class="fa-solid fa-eraser"></i> Clear
+                </button>
+              </div>
+
+              <div class="rb-save-status" id="rb-save-status-text">
+                <i class="fa-solid fa-circle-check" style="color: var(--accent-emerald);"></i> Local Draft (Browser Storage)
+              </div>
+            </div>
+
+            <!-- Workspace Main Two-Column Grid -->
+            <div class="rb-main-grid">
+              <!-- Left Column: Form Sections -->
+              <div class="rb-editor-panel" id="rb-form-container">
+                <!-- Form dynamically rendered by ResumeBuilder.renderForm() -->
+              </div>
+
+              <!-- Right Column: Live Sticky Preview Paper -->
+              <div class="rb-preview-column">
+                <div class="rb-preview-toolbar">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);"><i class="fa-solid fa-file-contract"></i> A4 Live Preview</span>
+                    <span class="badge badge-cyan" style="font-size: 0.72rem;">WYSIWYG</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <button class="rb-icon-btn" title="Zoom out" onclick="ResumeBuilder.setZoom(-0.1)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                    <span id="rb-zoom-val" style="font-size: 0.78rem; font-weight: 600; min-width: 42px; text-align: center;">100%</span>
+                    <button class="rb-icon-btn" title="Zoom in" onclick="ResumeBuilder.setZoom(0.1)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                    <button class="rb-icon-btn" title="Reset zoom" onclick="ResumeBuilder.setZoom(1)"><i class="fa-solid fa-arrows-rotate"></i></button>
+                  </div>
+                </div>
+
+                <div class="rb-preview-viewport">
+                  <div class="resume-paper tpl-modern" id="resume-paper-preview">
+                    <!-- Preview dynamically updated by ResumeBuilder.renderPreview() -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Template Selection Gallery Modal -->
+          <div class="rb-modal-backdrop" id="rb-template-modal">
+            <div class="rb-modal-container">
+              <div class="rb-modal-header">
+                <div>
+                  <h3 style="font-size: 1.2rem; margin-bottom: 2px;">Choose Resume Template Style</h3>
+                  <p class="page-subtitle" style="margin-bottom: 0;">12 unique layout structures tailored for tech roles, corporate ATS, and engineering domains</p>
+                </div>
+                <button class="action-icon-btn" onclick="ResumeBuilder.closeTemplateModal()"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="rb-modal-body">
+                <!-- 1. Modern Professional -->
+                <div class="rb-template-card active" data-tpl="modern" onclick="ResumeBuilder.setTemplate('modern')">
+                  <div class="rb-template-thumbnail">
+                    <div style="height: 6px; background: #1e3a8a; border-radius: 2px;"></div>
+                    <div class="rb-tpl-thumb-line header"></div>
+                    <div class="rb-tpl-thumb-line sub"></div>
+                    <div class="rb-tpl-thumb-line sec"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 80%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 70%;"></div>
+                  </div>
+                  <div class="rb-template-name">Modern Professional</div>
+                  <div class="rb-template-desc">Clean navy header accent bar, 2-tone section dividers, and balanced modern layout.</div>
+                  <span class="rb-template-tag">★ Most Popular</span>
+                </div>
+
+                <!-- 2. ATS-Friendly -->
+                <div class="rb-template-card" data-tpl="ats" onclick="ResumeBuilder.setTemplate('ats')">
+                  <div class="rb-template-thumbnail" style="border: 1px solid #000;">
+                    <div class="rb-tpl-thumb-line header" style="width: 50%; margin: 0 auto; background: #000;"></div>
+                    <div class="rb-tpl-thumb-line sub" style="width: 60%; margin: 2px auto; background: #555;"></div>
+                    <div style="height: 1px; background: #000; margin: 4px 0;"></div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 40%; background: #000;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 75%;"></div>
+                  </div>
+                  <div class="rb-template-name">ATS-Friendly</div>
+                  <div class="rb-template-desc">Zero tables, zero graphics, pure linear text format with optimal parser keyword extraction.</div>
+                  <span class="rb-template-tag">✓ Guaranteed ATS</span>
+                </div>
+
+                <!-- 3. Minimal Clean -->
+                <div class="rb-template-card" data-tpl="minimal" onclick="ResumeBuilder.setTemplate('minimal')">
+                  <div class="rb-template-thumbnail">
+                    <div class="rb-tpl-thumb-line header" style="font-weight: 300; width: 65%;"></div>
+                    <div class="rb-tpl-thumb-line sub" style="width: 35%;"></div>
+                    <div style="height: 0.5px; background: #cbd5e1; margin: 6px 0;"></div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 30%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 90%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 65%;"></div>
+                  </div>
+                  <div class="rb-template-name">Minimal Clean</div>
+                  <div class="rb-template-desc">Nordic minimalist aesthetic with generous breathing room and hairline dividers.</div>
+                  <span class="rb-template-tag">Designers & UI</span>
+                </div>
+
+                <!-- 4. Classic Corporate -->
+                <div class="rb-template-card" data-tpl="classic" onclick="ResumeBuilder.setTemplate('classic')">
+                  <div class="rb-template-thumbnail">
+                    <div class="rb-tpl-thumb-line header" style="margin: 0 auto; width: 60%;"></div>
+                    <div class="rb-tpl-thumb-line sub" style="margin: 2px auto; width: 45%;"></div>
+                    <div style="height: 3px; border-bottom: 2px double #334155; margin: 4px 0;"></div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 35%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 80%;"></div>
+                  </div>
+                  <div class="rb-template-name">Classic Corporate</div>
+                  <div class="rb-template-desc">Traditional executive serif layout, centered headers, and double-line dividers.</div>
+                  <span class="rb-template-tag">Fortune 500 & Finance</span>
+                </div>
+
+                <!-- 5. Software Developer -->
+                <div class="rb-template-card" data-tpl="software" onclick="ResumeBuilder.setTemplate('software')">
+                  <div class="rb-template-thumbnail" style="border-left: 4px solid #1e3a8a;">
+                    <div class="rb-tpl-thumb-line header" style="width: 70%;"></div>
+                    <div class="rb-tpl-thumb-line sub" style="width: 40%; font-family: monospace;"></div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 50%; background: #0f172a;"></div>
+                    <div style="display: flex; gap: 3px; margin: 4px 0;">
+                      <span style="height: 6px; width: 22px; background: #e2e8f0; border-radius: 2px;"></span>
+                      <span style="height: 6px; width: 22px; background: #e2e8f0; border-radius: 2px;"></span>
+                      <span style="height: 6px; width: 22px; background: #e2e8f0; border-radius: 2px;"></span>
+                    </div>
+                  </div>
+                  <div class="rb-template-name">Software Developer</div>
+                  <div class="rb-template-desc">Engineering focused with dedicated technical skills matrix, monospaced accents, and repo links.</div>
+                  <span class="rb-template-tag">FAANG & Startups</span>
+                </div>
+
+                <!-- 6. Full Stack Developer -->
+                <div class="rb-template-card" data-tpl="fullstack" onclick="ResumeBuilder.setTemplate('fullstack')">
+                  <div class="rb-template-thumbnail">
+                    <div style="display: flex; justify-content: space-between;">
+                      <div class="rb-tpl-thumb-line header" style="width: 50%;"></div>
+                      <div class="rb-tpl-thumb-line sub" style="width: 30%;"></div>
+                    </div>
+                    <div style="height: 2px; background: #2563eb; margin: 4px 0;"></div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 45%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                  </div>
+                  <div class="rb-template-name">Full Stack Developer</div>
+                  <div class="rb-template-desc">Dual frontend/backend architecture grouping, API scale highlights, and demo links.</div>
+                  <span class="rb-template-tag">Web & Cloud Arch</span>
+                </div>
+
+                <!-- 7. Data Analyst -->
+                <div class="rb-template-card" data-tpl="data" onclick="ResumeBuilder.setTemplate('data')">
+                  <div class="rb-template-thumbnail">
+                    <div class="rb-tpl-thumb-line header" style="width: 60%;"></div>
+                    <div style="background: rgba(37,99,235,0.1); height: 8px; border-radius: 2px; margin: 4px 0; width: 40%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 75%;"></div>
+                  </div>
+                  <div class="rb-template-name">Data Analyst</div>
+                  <div class="rb-template-desc">Metrics-driven structure emphasizing SQL/Python, dashboards, and quantifiable business impact.</div>
+                  <span class="rb-template-tag">Data & Business Intel</span>
+                </div>
+
+                <!-- 8. AI/ML Engineer -->
+                <div class="rb-template-card" data-tpl="aiml" onclick="ResumeBuilder.setTemplate('aiml')">
+                  <div class="rb-template-thumbnail">
+                    <div style="height: 4px; background: linear-gradient(90deg, #1e3a8a, #06b6d4); border-radius: 2px;"></div>
+                    <div class="rb-tpl-thumb-line header" style="width: 65%; margin-top: 4px;"></div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 45%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                  </div>
+                  <div class="rb-template-name">AI/ML Engineer</div>
+                  <div class="rb-template-desc">PyTorch/TensorFlow frameworks, MLOps, benchmark statistics, Kaggle, and publications.</div>
+                  <span class="rb-template-tag">Machine Learning</span>
+                </div>
+
+                <!-- 9. Creative Modern -->
+                <div class="rb-template-card" data-tpl="creative" onclick="ResumeBuilder.setTemplate('creative')">
+                  <div class="rb-template-thumbnail">
+                    <div style="background: linear-gradient(135deg, #1e3a8a, #3b82f6); height: 28px; border-radius: 4px; padding: 4px;">
+                      <div style="height: 5px; width: 50%; background: #fff; border-radius: 2px;"></div>
+                    </div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 40%; margin-top: 4px;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 85%;"></div>
+                  </div>
+                  <div class="rb-template-name">Creative Modern</div>
+                  <div class="rb-template-desc">Vibrant gradient header card, pill badges, and contemporary dynamic styling.</div>
+                  <span class="rb-template-tag">Creative & Product</span>
+                </div>
+
+                <!-- 10. Elegant Professional -->
+                <div class="rb-template-card" data-tpl="elegant" onclick="ResumeBuilder.setTemplate('elegant')">
+                  <div class="rb-template-thumbnail" style="border: 1px solid #cbd5e1; padding: 6px;">
+                    <div class="rb-tpl-thumb-line header" style="margin: 0 auto; width: 65%;"></div>
+                    <div style="height: 1px; background: #cbd5e1; margin: 4px 0;"></div>
+                    <div class="rb-tpl-thumb-line sec" style="margin: 0 auto; width: 35%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 85%; margin-top: 4px;"></div>
+                  </div>
+                  <div class="rb-template-name">Elegant Professional</div>
+                  <div class="rb-template-desc">Luxury typography, framed borders, and understated prestige for staff leads and directors.</div>
+                  <span class="rb-template-tag">Senior Leadership</span>
+                </div>
+
+                <!-- 11. Fresh Graduate -->
+                <div class="rb-template-card" data-tpl="graduate" onclick="ResumeBuilder.setTemplate('graduate')">
+                  <div class="rb-template-thumbnail" style="border-top: 4px solid #1e3a8a;">
+                    <div class="rb-tpl-thumb-line header" style="width: 60%;"></div>
+                    <div style="background: #f1f5f9; border-left: 2px solid #1e3a8a; height: 16px; margin: 4px 0; padding: 2px;">
+                      <div class="rb-tpl-thumb-line" style="width: 70%;"></div>
+                    </div>
+                    <div class="rb-tpl-thumb-line sec" style="width: 40%;"></div>
+                    <div class="rb-tpl-thumb-line" style="width: 80%;"></div>
+                  </div>
+                  <div class="rb-template-name">Fresh Graduate</div>
+                  <div class="rb-template-desc">Education, GPA, coursework, academic projects, and internships prominently positioned.</div>
+                  <span class="rb-template-tag">College & Entry Level</span>
+                </div>
+
+                <!-- 12. Two-Column Professional -->
+                <div class="rb-template-card" data-tpl="twocolumn" onclick="ResumeBuilder.setTemplate('twocolumn')">
+                  <div class="rb-template-thumbnail" style="display: grid; grid-template-columns: 1fr 2fr; gap: 4px;">
+                    <div style="border-right: 1px solid #e2e8f0; padding-right: 2px;">
+                      <div class="rb-tpl-thumb-line header" style="width: 80%;"></div>
+                      <div class="rb-tpl-thumb-line sec" style="width: 70%; margin-top: 4px;"></div>
+                      <div class="rb-tpl-thumb-line" style="width: 90%;"></div>
+                    </div>
+                    <div>
+                      <div class="rb-tpl-thumb-line sec" style="width: 60%;"></div>
+                      <div class="rb-tpl-thumb-line" style="width: 90%;"></div>
+                      <div class="rb-tpl-thumb-line" style="width: 80%;"></div>
+                    </div>
+                  </div>
+                  <div class="rb-template-name">Two-Column Professional</div>
+                  <div class="rb-template-desc">Sleek 2-column layout separating skills & education on the left from timeline on the right.</div>
+                  <span class="rb-template-tag">High-Density 1-Page</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: Modern Online Code Editor & Real-Time Compiler -->
+        <section class="page-view" id="page-code-editor" style="display: none;">
+          <div class="ide-container">
+            <!-- IDE Header & Controls Toolbar -->
+            <div class="ide-toolbar">
+              <div class="ide-toolbar-left">
+                <!-- Language Selector -->
+                <div class="ide-lang-selector-wrap">
+                  <i class="fa-solid fa-code"></i>
+                  <select class="ide-select" id="ide-language-select">
+                    <!-- Populated dynamically: Python, JS, C, C++, Java, C#, Go, PHP -->
+                  </select>
+                </div>
+
+                <!-- Run Code Primary Action -->
+                <button class="ide-btn-run" id="ide-btn-run" onclick="CodeEditor.runCode()" title="Execute code (Ctrl + Enter)">
+                  <i class="fa-solid fa-play"></i> Run Code
+                </button>
+
+                <!-- Challenge Reset -->
+                <button class="ide-btn-secondary" onclick="CodeEditor.resetStarterCode()" title="Reset to default algorithm starter challenge">
+                  <i class="fa-solid fa-rotate-left"></i> Reset Example
+                </button>
+
+                <!-- Clear Code -->
+                <button class="ide-btn-secondary" onclick="CodeEditor.clearCode()" title="Clear editor content">
+                  <i class="fa-solid fa-trash-can"></i> Clear
+                </button>
+              </div>
+
+              <div class="ide-toolbar-right">
+                <!-- Editor Theme -->
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span style="font-size: 0.78rem; color: var(--text-dim);">Theme:</span>
+                  <select class="rb-select" style="padding: 4px 8px; font-size: 0.78rem;" onchange="CodeEditor.setTheme(this.value)">
+                    <option value="dracula" selected>Dracula</option>
+                    <option value="material-darker">Material Darker</option>
+                    <option value="nord">Nord</option>
+                    <option value="eclipse">Eclipse (Light)</option>
+                  </select>
+                </div>
+
+                <!-- Font Size Controls -->
+                <div style="display: flex; align-items: center; gap: 4px;">
+                  <button class="rb-icon-btn" title="Decrease font size" onclick="CodeEditor.adjustFontSize(-1)">A-</button>
+                  <span id="ide-font-size-val" style="font-size: 0.76rem; font-weight: 600; min-width: 32px; text-align: center;">14px</span>
+                  <button class="rb-icon-btn" title="Increase font size" onclick="CodeEditor.adjustFontSize(1)">A+</button>
+                </div>
+
+                <!-- Copy Code -->
+                <button class="ide-btn-secondary" id="ide-btn-copy" onclick="CodeEditor.copyCode()" title="Copy code to clipboard">
+                  <i class="fa-solid fa-copy"></i> Copy
+                </button>
+
+                <!-- Download Code -->
+                <button class="ide-btn-secondary" onclick="CodeEditor.downloadCode()" title="Download code as source file">
+                  <i class="fa-solid fa-download"></i> Download
+                </button>
+              </div>
+            </div>
+
+            <!-- Workspace Grid (Editor Left, IO/Console Right) -->
+            <div class="ide-workspace-grid">
+              <!-- Left: Code Editor Box -->
+              <div class="ide-editor-box">
+                <!-- Tab Header -->
+                <div class="ide-tab-bar">
+                  <div class="ide-tab-group">
+                    <div class="ide-file-tab">
+                      <i id="ide-tab-icon" class="fa-brands fa-python"></i>
+                      <span id="ide-tab-filename">solution.py</span>
+                    </div>
+                  </div>
+                  <div class="ide-tab-actions">
+                    <span style="font-size: 0.72rem; color: var(--text-dim); padding-right: 8px;">Press <kbd style="background: rgba(255,255,255,0.1); padding: 1px 4px; border-radius: 3px;">Ctrl + Enter</kbd> to run</span>
+                  </div>
+                </div>
+
+                <!-- CodeMirror Editor Wrapper -->
+                <div class="ide-cm-wrapper">
+                  <textarea id="ide-editor-area"></textarea>
+                </div>
+
+                <!-- Bottom Status Bar -->
+                <div class="ide-status-bar">
+                  <div class="ide-status-left">
+                    <span id="ide-status-cursor">Ln 1, Col 1</span>
+                    <span>Spaces: 4</span>
+                    <span>UTF-8</span>
+                  </div>
+                  <div class="ide-status-right">
+                    <span id="ide-status-lang">Python 3.11</span>
+                    <span class="ide-compiler-pill">
+                      <span class="ide-dot" id="ide-compiler-dot"></span>
+                      <span id="ide-status-compiler-desc">Compiler Engine Connected</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Stdin & Output Console Panel -->
+              <div class="ide-io-panel">
+                <!-- Stdin Box -->
+                <div class="ide-stdin-box">
+                  <div class="ide-stdin-header">
+                    <span><i class="fa-solid fa-terminal" style="color: var(--blue-400);"></i> Standard Input (stdin)</span>
+                    <span style="font-size: 0.72rem; font-weight: normal; color: var(--text-dim);">Optional command line input</span>
+                  </div>
+                  <textarea class="ide-stdin-textarea" id="ide-stdin-text" placeholder="Pass input lines here (e.g. for cin, Scanner, input(), etc.)..."></textarea>
+                </div>
+
+                <!-- Output Console Box -->
+                <div class="ide-console-box">
+                  <div class="ide-console-tabs">
+                    <div class="ide-tab-nav">
+                      <div class="ide-c-tab active" data-tab="stdout" onclick="CodeEditor.switchOutputTab('stdout')">
+                        <i class="fa-solid fa-terminal"></i> Program Output
+                      </div>
+                      <div class="ide-c-tab" data-tab="stderr" onclick="CodeEditor.switchOutputTab('stderr')">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Diagnostics
+                        <span class="badge badge-rose" id="ide-err-tab-badge" style="display: none; font-size: 0.65rem; padding: 1px 5px; margin-left: 4px;">Errors</span>
+                      </div>
+                      <div class="ide-c-tab" data-tab="metrics" onclick="CodeEditor.switchOutputTab('metrics')">
+                        <i class="fa-solid fa-chart-simple"></i> Execution Stats
+                      </div>
+                    </div>
+                    <button class="rb-icon-btn" title="Clear console output" onclick="CodeEditor.clearOutput()">
+                      <i class="fa-solid fa-ban"></i>
+                    </button>
+                  </div>
+
+                  <div class="ide-console-viewport" id="ide-console-viewport">
+                    <div class="ide-empty-state">
+                      <i class="fa-solid fa-terminal"></i>
+                      <div>Click <strong>Run Code</strong> or press <kbd style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">Ctrl + Enter</kbd> to compile & execute.</div>
+                      <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 4px;">Real-time execution sandbox powered by Judge0 CE Compiler API</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: Mock Tests (Quiz) -->
+        <section class="page-view" id="page-mock-tests" style="display: none;">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Mock Tests & Assessment Engine</h2>
+              <p class="page-subtitle">Timed technical quizzes designed after FAANG screening tests</p>
+            </div>
+          </div>
+
+          <div style="max-width: 800px; margin: 0 auto;">
+            <div id="quiz-selection-box" style="display: flex; gap: 16px; margin-bottom: 24px;">
+              <div class="glass-card" style="padding: 24px; flex: 1; cursor: pointer;" onclick="startQuiz('js')">
+                <span class="badge badge-cyan" style="margin-bottom: 8px;">JavaScript</span>
+                <h3>JavaScript Engine & ES6+ Mastery</h3>
+                <p class="page-subtitle">2 Questions • 10 Minutes</p>
+              </div>
+              <div class="glass-card" style="padding: 24px; flex: 1; cursor: pointer;" onclick="startQuiz('dsa')">
+                <span class="badge badge-purple" style="margin-bottom: 8px;">Algorithms</span>
+                <h3>DSA & Complexity Analysis</h3>
+                <p class="page-subtitle">1 Question • 15 Minutes</p>
+              </div>
+            </div>
+
+            <div class="glass-card" style="padding: 32px; display: none;" id="quiz-active-card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <span class="badge badge-indigo" id="quiz-counter">Question 1 of 2</span>
+                <span class="badge badge-amber"><i class="fa-solid fa-stopwatch"></i> Timed Test</span>
+              </div>
+              <h3 id="quiz-question-title" style="margin-bottom: 20px;">Question...</h3>
+              <div id="quiz-options-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
+              <div style="margin-top: 24px; text-align: right;">
+                <button class="btn btn-primary" onclick="nextQuestion()">Next Question <i class="fa-solid fa-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: Mock Interview Simulator -->
+        <section class="page-view" id="page-mock-interview" style="display: none;">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">AI Video Mock Interview Simulator</h2>
+              <p class="page-subtitle">Practice live interview rounds with voice feedback evaluation</p>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px;">
+            <div>
+              <div class="glass-card" style="position: relative; height: 380px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #050811;">
+                <div style="text-align: center; color: var(--text-muted);" id="webcam-placeholder">
+                  <i class="fa-solid fa-video-slash" style="font-size: 3rem; margin-bottom: 12px; display: block;"></i>
+                  <p>Click "Start AI Interview" to activate simulator</p>
+                </div>
+                <video id="webcam-sim-video" autoplay loop muted style="display: none; width: 100%; height: 100%; object-fit: cover;" src="https://assets.mixkit.co/videos/preview/mixkit-man-holding-a-video-call-with-his-laptop-41544-large.mp4"></video>
+
+                <div style="position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center;">
+                  <span class="badge badge-rose" id="rec-badge" style="display: none;"><i class="fa-solid fa-circle"></i> REC LIVE</span>
+                  <div id="interview-waveform" style="display: none; gap: 4px; align-items: center;">
+                    <div style="width: 4px; height: 20px; background: var(--accent-cyan); animation: pulse 0.8s infinite;"></div>
+                    <div style="width: 4px; height: 30px; background: var(--accent-cyan); animation: pulse 1s infinite;"></div>
+                    <div style="width: 4px; height: 15px; background: var(--accent-cyan); animation: pulse 0.6s infinite;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top: 18px; display: flex; gap: 12px; justify-content: center;">
+                <button class="btn btn-primary" id="start-interview-btn" onclick="App.startMockInterview()"><i class="fa-solid fa-play"></i> Start AI Interview</button>
+                <button class="btn btn-secondary" id="stop-interview-btn" onclick="App.stopMockInterview()" style="display: none;"><i class="fa-solid fa-stop"></i> Finish & View Report</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="glass-card" style="padding: 24px;">
+                <span class="badge badge-cyan">Google / Amazon Interview Loop</span>
+                <h3 style="margin: 14px 0;">Tell me about a time you handled a critical technical disagreement.</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Structure your response using the STAR method: Situation, Task, Action, and Measurable Result.</p>
+                
+                <div style="padding: 14px; background: rgba(0,0,0,0.2); border-radius: var(--radius-sm); font-size: 0.85rem;">
+                  <strong>Required Evaluation Criteria:</strong>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                    <span class="badge badge-indigo">STAR Method</span>
+                    <span class="badge badge-indigo">Data-Driven Rationale</span>
+                    <span class="badge badge-indigo">Consensus Building</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 7: AI Career Chatbot -->
+        <section class="page-view" id="page-chatbot" style="display: none;">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">AI Career Assistant (HireBot)</h2>
+              <p class="page-subtitle">Get instant answers for salary negotiations, resume advice, and interview prep</p>
+            </div>
+          </div>
+
+          <div class="glass-card" style="display: flex; flex-direction: column; height: 500px;">
+            <div id="chat-messages-box" style="flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column;">
+              <div class="chat-bubble ai" style="padding: 12px 18px; background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 12px; align-self: flex-start; max-width: 80%;">
+                Hello! I am your HireReady AI Career Coach. Ask me anything regarding interview preparation, salary negotiation strategies, or resume optimization!
+              </div>
+            </div>
+
+            <div style="padding: 16px; border-top: 1px solid var(--card-border); display: flex; gap: 12px;">
+              <input type="text" class="form-control" id="chat-user-input" placeholder="Type your career question (e.g. How do I negotiate salary?)..." onkeypress="if(event.key==='Enter') App.sendChatMessage()">
+              <button class="btn btn-primary" onclick="App.sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 8: Job Portal -->
+        <section class="page-view" id="page-jobs" style="display: none;">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Tech Job Portal & AI Matcher</h2>
+              <p class="page-subtitle">Direct candidate matching based on your ATS resume score</p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="glass-card" style="padding: 20px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+              <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=120&q=80" style="width: 60px; height: 60px; border-radius: var(--radius-sm); object-fit: cover;" alt="logo">
+              <div style="flex: 1; min-width: 200px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <h3 style="font-size: 1.1rem;">Senior Full-Stack Engineer (React / Node)</h3>
+                  <span class="badge badge-emerald"><i class="fa-solid fa-bullseye"></i> 94% ATS Match</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 8px;">
+                  <strong>Stripe</strong> • San Francisco, CA (Remote Friendly) • <span style="color: var(--accent-cyan); font-weight: 700;">$165,000 - $210,000 / yr</span>
+                </p>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <span class="badge badge-indigo">React</span>
+                  <span class="badge badge-indigo">TypeScript</span>
+                  <span class="badge badge-indigo">Node.js</span>
+                  <span class="badge badge-indigo">MongoDB</span>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="App.showToast('Application dispatched to Stripe Recruiting API!', 'success')">
+                <i class="fa-solid fa-paper-plane"></i> 1-Click Apply
+              </button>
+            </div>
+
+            <div class="glass-card" style="padding: 20px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+              <img src="https://images.unsplash.com/photo-1516116211223-4c7141467428?auto=format&fit=crop&w=120&q=80" style="width: 60px; height: 60px; border-radius: var(--radius-sm); object-fit: cover;" alt="logo">
+              <div style="flex: 1; min-width: 200px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <h3 style="font-size: 1.1rem;">AI & Machine Learning Software Engineer</h3>
+                  <span class="badge badge-emerald"><i class="fa-solid fa-bullseye"></i> 89% ATS Match</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 8px;">
+                  <strong>Anthropic AI</strong> • San Francisco, CA (Hybrid) • <span style="color: var(--accent-cyan); font-weight: 700;">$180,000 - $240,000 / yr</span>
+                </p>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <span class="badge badge-indigo">Python</span>
+                  <span class="badge badge-indigo">PyTorch</span>
+                  <span class="badge badge-indigo">LLM</span>
+                  <span class="badge badge-indigo">Vector DB</span>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="App.showToast('Application dispatched to Anthropic Talent Team!', 'success')">
+                <i class="fa-solid fa-paper-plane"></i> 1-Click Apply
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 9: Community Forum -->
+        <section class="page-view" id="page-community" style="display: none;">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Engineer Community & Peer Forum</h2>
+              <p class="page-subtitle">Discuss interview experiences, compensation, and code</p>
+            </div>
+            <button class="btn btn-primary" onclick="App.showToast('New post creation modal opened.', 'info')"><i class="fa-solid fa-plus"></i> Create Post</button>
+          </div>
+
+          <div class="empty-state-card" style="padding: 48px 24px;">
+            <div class="empty-icon"><i class="fa-solid fa-comments"></i></div>
+            <h3 class="empty-title">Community Discussions</h3>
+            <p class="empty-desc">Connect with fellow software candidates, share technical interview experiences, and discuss compensation.</p>
+            <button class="btn btn-primary" onclick="App.showToast('Discussion forum topics will load when discussions are published.', 'info')">
+              <i class="fa-solid fa-plus"></i> Start First Discussion
+            </button>
+          </div>
+        </section>
+
+      </div><!-- /.content-viewport -->
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/resume-builder.js"></script>
+  <script src="js/code-editor.js"></script>
+  <script>
+    // In-page SPA navigation handler for interactive tools on index.html
+    function switchSection(sectionId) {
+      document.querySelectorAll('.page-view').forEach(s => s.style.display = 'none');
+      const target = document.getElementById(`page-${sectionId}`);
+      if (target) {
+        target.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.sidebar-menu .nav-item').forEach(item => {
+        if (item.getAttribute('data-page') === sectionId) {
+          item.classList.add('active');
+        } else if (item.hasAttribute('data-page')) {
+          item.classList.remove('active');
+        }
+      });
+
+      if (sectionId === 'ats-checker') {
+        setTimeout(() => App.renderAtsGauge(88), 100);
+      } else if (sectionId === 'resume-builder') {
+        if (window.ResumeBuilder && typeof window.ResumeBuilder.init === 'function') {
+          window.ResumeBuilder.init();
+        }
+      } else if (sectionId === 'code-editor') {
+        if (window.CodeEditor && typeof window.CodeEditor.init === 'function') {
+          if (!window.CodeEditor.editorInstance) {
+            window.CodeEditor.init();
+          } else {
+            setTimeout(() => {
+              window.CodeEditor.editorInstance.refresh();
+            }, 60);
+          }
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-page]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const p = link.getAttribute('data-page');
+        switchSection(p);
+      });
+    });
+
+    // Check hash route on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash.replace('#page-', '');
+      if (hash) {
+        switchSection(hash);
+      } else {
+        if (window.ResumeBuilder && typeof window.ResumeBuilder.init === 'function') {
+          window.ResumeBuilder.init();
+        }
+      }
+
+      const user = Auth.getUser();
+      if (user) {
+        Auth.updateSidebarUI(user);
+      }
+      Auth.setupHeaderProfileDropdown();
+      Auth.setupMobileDrawer();
+    });
+
+    // Simple Quiz state
+    const quizData = {
+      js: [
+        {
+          q: "What does `typeof typeof 1` evaluate to in JavaScript?",
+          opts: ["'number'", "'string'", "'undefined'", "'object'"],
+          correct: 1
+        },
+        {
+          q: "Which mechanism retains outer lexical scope variables in functions?",
+          opts: ["Heap Lookup", "Lexical Environment closure reference", "Event Loop Microtask", "Prototype Chain"],
+          correct: 1
+        }
+      ],
+      dsa: [
+        {
+          q: "What is the worst-case time complexity of QuickSort?",
+          opts: ["O(N log N)", "O(N)", "O(N²)", "O(2^N)"],
+          correct: 2
+        }
+      ]
+    };
+
+    let activeQuiz = null;
+    let quizIdx = 0;
+    let quizScore = 0;
+
+    function startQuiz(type) {
+      activeQuiz = quizData[type];
+      quizIdx = 0;
+      quizScore = 0;
+      document.getElementById('quiz-selection-box').style.display = 'none';
+      document.getElementById('quiz-active-card').style.display = 'block';
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = activeQuiz[quizIdx];
+      document.getElementById('quiz-counter').textContent = `Question ${quizIdx + 1} of ${activeQuiz.length}`;
+      document.getElementById('quiz-question-title').textContent = q.q;
+
+      const optsBox = document.getElementById('quiz-options-container');
+      optsBox.innerHTML = q.opts.map((opt, i) => `
+        <div style="padding: 12px 16px; background: rgba(255,255,255,0.03); border: 1px solid var(--card-border); border-radius: var(--radius-sm); cursor: pointer;" onclick="selectQuizOpt(${i}, this)">
+          <strong>${String.fromCharCode(65 + i)}.</strong> ${opt}
+        </div>
+      `).join('');
+    }
+
+    function selectQuizOpt(idx, el) {
+      document.querySelectorAll('#quiz-options-container div').forEach(d => {
+        d.style.borderColor = 'var(--card-border)';
+        d.style.background = 'rgba(255,255,255,0.03)';
+      });
+      el.style.borderColor = 'var(--accent-cyan)';
+      el.style.background = 'rgba(6, 182, 212, 0.1)';
+
+      if (idx === activeQuiz[quizIdx].correct) {
+        quizScore++;
+      }
+    }
+
+    function nextQuestion() {
+      if (quizIdx < activeQuiz.length - 1) {
+        quizIdx++;
+        renderQuestion();
+      } else {
+        document.getElementById('quiz-active-card').style.display = 'none';
+        document.getElementById('quiz-selection-box').style.display = 'flex';
+        App.showToast(`Quiz completed! Final Score: ${quizScore}/${activeQuiz.length}`, 'success');
+      }
+    }
+  </script>
+</body>
+</html>

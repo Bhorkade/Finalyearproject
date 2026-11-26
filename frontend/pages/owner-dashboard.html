@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner & Admin Command Dashboard - HireReady</title>
+  <meta name="description" content="Administrative control center for platform statistics, student accounts, and curriculum management.">
+  
+  <link rel="stylesheet" href="../css/main.css?v=3.2">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.2">
+  <link rel="stylesheet" href="../css/owner.css?v=3.2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style id="auth-cloak">body { display: none !important; }</style>
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <span>HireReady Admin</span>
+        </div>
+        <button class="action-icon-btn d-lg-none" id="close-sidebar-btn" aria-label="Close sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-group-title">Administration</div>
+        <a class="nav-item active" href="owner-dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a class="nav-item" href="students.html"><i class="fa-solid fa-users"></i> Students</a>
+        <a class="nav-item" href="course-management.html"><i class="fa-solid fa-book-bookmark"></i> Courses</a>
+        <a class="nav-item" href="study-materials.html"><i class="fa-solid fa-file-arrow-up"></i> Study Materials</a>
+        <a class="nav-item" href="login-history.html"><i class="fa-solid fa-clock-rotate-left"></i> Login History</a>
+        <a class="nav-item" href="#activity-section"><i class="fa-solid fa-bolt"></i> Activity</a>
+
+        <div class="menu-group-title">Account</div>
+        <a class="nav-item" href="profile.html"><i class="fa-solid fa-user-gear"></i> Profile</a>
+        <a class="nav-item" href="#" onclick="Auth.logout(); return false;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </nav>
+
+      <div class="sidebar-user">
+        <img id="user-avatar-mini" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Avatar">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-name-mini">Platform Owner</div>
+          <div class="sidebar-user-role" id="user-role-mini">Administrator</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="app-main">
+
+      <!-- Top Nav -->
+      <header class="top-nav">
+        <div class="nav-page-title-box">
+          <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+          <div>
+            <h1 class="nav-page-title">Executive Command Center</h1>
+            <div style="font-size: 0.78rem; color: var(--text-dim);">Live MongoDB aggregated metrics and real-time audit logs</div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn btn-secondary btn-sm" id="owner-refresh-btn" onclick="OwnerDashboard.loadStats()">
+            <i class="fa-solid fa-rotate"></i> Refresh
+          </button>
+          <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
+          
+          <!-- Interactive Header Profile Capsule -->
+          <div class="header-profile-capsule" id="header-profile-capsule" title="Owner Menu">
+            <img id="header-user-avatar" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Owner">
+            <span class="header-profile-name" id="header-user-name">Owner</span>
+            <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: var(--text-dim);"></i>
+          </div>
+
+          <!-- Floating Header Profile Dropdown -->
+          <div class="header-dropdown-menu" id="header-dropdown-menu">
+            <div class="header-dropdown-header">
+              <div class="name" id="dropdown-user-name">Platform Owner</div>
+              <div class="email" id="dropdown-user-email">owner@domain.com</div>
+            </div>
+            <a href="owner-dashboard.html" class="header-dropdown-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="students.html" class="header-dropdown-item"><i class="fa-solid fa-users"></i> Students</a>
+            <a href="course-management.html" class="header-dropdown-item"><i class="fa-solid fa-book-bookmark"></i> Courses</a>
+            <a href="profile.html" class="header-dropdown-item"><i class="fa-solid fa-user-gear"></i> Profile</a>
+            <div class="header-dropdown-divider"></div>
+            <a href="#" class="header-dropdown-item" onclick="Auth.logout(); return false;" style="color: var(--accent-rose);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Content Viewport -->
+      <div class="content-viewport">
+
+        <!-- Welcome Banner -->
+        <div class="dash-banner">
+          <div>
+            <span class="badge badge-blue" style="margin-bottom: 8px;"><i class="fa-solid fa-shield-halved"></i> Platform Owner & Admin Gateway</span>
+            <h2 style="font-size: 1.55rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">Platform Command Overview</h2>
+            <p class="page-subtitle">Real-time database analytics directly aggregated from MongoDB instance <code>hireready</code>.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="OwnerDashboard.openTestModal()"><i class="fa-solid fa-calendar-plus"></i> Schedule Test</button>
+            <a href="course-management.html" class="btn btn-secondary"><i class="fa-solid fa-plus"></i> Add Course</a>
+            <a href="study-materials.html" class="btn btn-secondary"><i class="fa-solid fa-file-arrow-up"></i> Study Materials</a>
+            <a href="students.html" class="btn btn-secondary"><i class="fa-solid fa-users"></i> View Students</a>
+          </div>
+        </div>
+
+        <!-- Real MongoDB KPI Cards -->
+        <div class="stats-grid">
+          
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-students">0</div>
+              <div class="stat-label">Total Students</div>
+              <div class="stat-subtext"><i class="fa-solid fa-circle-check" style="color: var(--accent-emerald);"></i> Registered Candidates</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-users">0</div>
+              <div class="stat-label">Total Accounts</div>
+              <div class="stat-subtext"><i class="fa-solid fa-database"></i> Users Collection</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-regs-today">0</div>
+              <div class="stat-label">Registrations Today</div>
+              <div class="stat-subtext"><i class="fa-solid fa-calendar-day" style="color: var(--blue-500);"></i> Last 24 Hours</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-courses">0</div>
+              <div class="stat-label">Total Courses</div>
+              <div class="stat-subtext"><i class="fa-solid fa-layer-group"></i> Masterclasses</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i class="fa-solid fa-globe"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-published">0</div>
+              <div class="stat-label">Published Courses</div>
+              <div class="stat-subtext"><i class="fa-solid fa-eye" style="color: var(--accent-emerald);"></i> Public in Catalog</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-enrollments">0</div>
+              <div class="stat-label">Total Enrollments</div>
+              <div class="stat-subtext"><i class="fa-solid fa-chart-pie" style="color: var(--blue-400);"></i> Active Course Pairs</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i class="fa-solid fa-right-to-bracket"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-logins-today">0</div>
+              <div class="stat-label">Logins Today</div>
+              <div class="stat-subtext"><i class="fa-solid fa-shield-check" style="color: var(--accent-emerald);"></i> Verified Sessions</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon">
+              <i class="fa-solid fa-signal"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-active-sessions">0</div>
+              <div class="stat-label">Active Users Online</div>
+              <div class="stat-subtext"><i class="fa-solid fa-bolt" style="color: var(--blue-400);"></i> 30-min Activity Window</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon" style="color: var(--accent-amber); background: rgba(245, 158, 11, 0.12);">
+              <i class="fa-solid fa-file-pdf"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-materials">0</div>
+              <div class="stat-label">Study Materials</div>
+              <div class="stat-subtext"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-amber);"></i> Uploaded Guides & PDFs</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon" style="color: var(--blue-500); background: rgba(29, 114, 254, 0.12);">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-tests">0</div>
+              <div class="stat-label">Scheduled Tests</div>
+              <div class="stat-subtext"><i class="fa-solid fa-clock"></i> Active Assessments</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-card">
+            <div class="stat-icon" style="color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12);">
+              <i class="fa-solid fa-square-poll-vertical"></i>
+            </div>
+            <div>
+              <div class="stat-number" id="metric-submissions">0</div>
+              <div class="stat-label">Test Submissions</div>
+              <div class="stat-subtext"><i class="fa-solid fa-check-double"></i> Student Attempts</div>
+            </div>
+          </div>
+
+        </div><!-- /.stats-grid -->
+
+        <!-- Main Analytics & Logs Grid -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+          
+          <!-- Left Column: Tests, Students & Activity -->
+          <div>
+
+            <!-- Scheduled Assessments & Online Tests Management -->
+            <div class="glass-card" style="padding: 22px; margin-bottom: 24px;" id="tests-management-section">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+                <div>
+                  <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-list-check" style="color: var(--blue-500);"></i>
+                    <span>Scheduled Assessments & Tests</span>
+                  </h3>
+                  <p class="page-subtitle">Configure question sets, set start/end deadlines, and track candidate scores.</p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button class="btn btn-secondary btn-sm" onclick="OwnerDashboard.loadPreset('dsa')" title="Load ready-made DSA assessment"><i class="fa-solid fa-bolt" style="color: var(--accent-amber);"></i> + Quick DSA</button>
+                  <button class="btn btn-secondary btn-sm" onclick="OwnerDashboard.loadPreset('web')" title="Load ready-made Web Dev assessment"><i class="fa-solid fa-bolt" style="color: var(--accent-cyan);"></i> + Quick Web</button>
+                  <button class="btn btn-primary btn-sm" onclick="OwnerDashboard.openTestModal()"><i class="fa-solid fa-plus"></i> Schedule Test</button>
+                </div>
+              </div>
+
+              <div class="admin-table-container">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Assessment Title</th>
+                      <th>Category & Difficulty</th>
+                      <th>Duration / Total</th>
+                      <th>Schedule Window</th>
+                      <th>Submissions</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-tests-container">
+                    <tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 28px;"><i class="fa-solid fa-spinner fa-spin"></i> Loading assessments from database...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Recent Student Registrations Table -->
+            <div class="glass-card" style="padding: 22px; margin-bottom: 24px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div>
+                  <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);"><i class="fa-solid fa-user-plus" style="color: var(--blue-500); margin-right: 6px;"></i> Recent Student Registrations</h3>
+                  <p class="page-subtitle">Real candidate accounts saved in database</p>
+                </div>
+                <a href="students.html" class="btn btn-secondary btn-sm">All Students &rarr;</a>
+              </div>
+
+              <div class="admin-table-container">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Target Role</th>
+                      <th>Registered</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-students-container">
+                    <!-- Populated dynamically from MongoDB -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Real Student Course Enrollments Table -->
+            <div class="glass-card" style="padding: 22px; margin-bottom: 24px;" id="enrollments-section">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div>
+                  <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);"><i class="fa-solid fa-graduation-cap" style="color: var(--accent-emerald); margin-right: 6px;"></i> Live Student Course Enrollments</h3>
+                  <p class="page-subtitle">Real-time enrollments saved directly from student catalog in MongoDB</p>
+                </div>
+                <span class="badge badge-emerald" id="enrollments-count-badge">Live DB Sync</span>
+              </div>
+
+              <div class="admin-table-container">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Enrolled Course</th>
+                      <th>Enrolled Date</th>
+                      <th>Progress</th>
+                      <th>Status</th>
+                      <th>Last Activity</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-enrollments-container">
+                    <!-- Populated dynamically from MongoDB -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Recent System Activity Log -->
+            <div class="glass-card" style="padding: 22px;" id="activity-section">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div>
+                  <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);"><i class="fa-solid fa-bolt" style="color: var(--blue-500); margin-right: 6px;"></i> Platform Activity Stream</h3>
+                  <p class="page-subtitle">Real-time audit log of system and user events</p>
+                </div>
+              </div>
+
+              <div class="activity-feed" id="recent-activities-container">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Recent Login Events -->
+          <div>
+            <div class="glass-card" style="padding: 22px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div>
+                  <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main);"><i class="fa-solid fa-clock-rotate-left" style="color: var(--blue-500); margin-right: 6px;"></i> Recent Logins</h3>
+                  <p class="page-subtitle">Authentication events</p>
+                </div>
+                <a href="login-history.html" class="btn btn-secondary btn-sm">Full Log &rarr;</a>
+              </div>
+
+              <div id="recent-logins-container">
+                <!-- Populated dynamically from MongoDB -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div><!-- /.content-viewport -->
+    </main>
+  </div>
+
+  <!-- Question Builder & Test Scheduling Modal -->
+  <div class="modal-overlay" id="test-builder-modal" style="display: none;">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 16px;">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);" id="modal-test-title">Schedule New Assessment</h2>
+          <p class="page-subtitle">Configure test metadata, set live schedule window, and create custom question sets.</p>
+        </div>
+        <button class="action-icon-btn" onclick="OwnerDashboard.closeTestModal()" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form id="test-builder-form" onsubmit="OwnerDashboard.saveTest(event)">
+        <input type="hidden" id="tb-edit-id" value="">
+
+        <!-- Step 1: General Info -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <label class="form-label" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; display: block;">Assessment Title *</label>
+            <input type="text" id="tb-title" class="form-control" placeholder="e.g. JavaScript & React Core Competency Test" required style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--bg-main); color: var(--text-main);">
+          </div>
+          <div>
+            <label class="form-label" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; display: block;">Category</label>
+            <select id="tb-category" class="form-control" style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--bg-main); color: var(--text-main);">
+              <option value="Web Development">Web Development</option>
+              <option value="DSA & Algorithms">DSA & Algorithms</option>
+              <option value="Python & Backend">Python & Backend</option>
+              <option value="Database & SQL">Database & SQL</option>
+              <option value="Aptitude & Logic">Aptitude & Logic</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label class="form-label" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; display: block;">Description / Instructions</label>
+          <textarea id="tb-desc" class="form-control" rows="2" placeholder="Briefly describe topics tested, guidelines, and instructions for candidates." style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--bg-main); color: var(--text-main); font-family: inherit;"></textarea>
+        </div>
+
+        <!-- Schedule & Limits -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px;">
+          <div>
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem; margin-bottom: 6px; display: block;">Duration (Mins) *</label>
+            <input type="number" id="tb-duration" class="form-control" value="30" min="5" max="180" required style="width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--bg-main); color: var(--text-main);">
+          </div>
+          <div>
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem; margin-bottom: 6px; display: block;">Passing Score (%) *</label>
+            <input type="number" id="tb-passing" class="form-control" value="60" min="1" max="100" required style="width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--bg-main); color: var(--text-main);">
+          </div>
+          <div>
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem; margin-bottom: 6px; display: block;">Start Window *</label>
+            <input type="datetime-local" id="tb-start" class="form-control" required style="width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--bg-main); color: var(--text-main);">
+          </div>
+          <div>
+            <label class="form-label" style="font-weight: 700; font-size: 0.82rem; margin-bottom: 6px; display: block;">End Deadline *</label>
+            <input type="datetime-local" id="tb-end" class="form-control" required style="width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--bg-main); color: var(--text-main);">
+          </div>
+        </div>
+
+        <!-- Step 2: Question Builder -->
+        <div style="border-top: 1px solid var(--card-border); padding-top: 18px; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div>
+              <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-circle-question" style="color: var(--blue-500);"></i>
+                <span>Question Set (<span id="tb-questions-count">0</span> Questions)</span>
+              </h3>
+              <p style="font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;">Add options and mark the radio button for the correct answer.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="OwnerDashboard.addSampleQuestions('general')"><i class="fa-solid fa-wand-magic-sparkles"></i> Load 5 Questions</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="OwnerDashboard.addQuestion()"><i class="fa-solid fa-plus"></i> Add Question</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Questions List Container -->
+          <div id="questions-builder-container">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--card-border); padding-top: 16px;">
+          <button type="button" class="btn btn-secondary" onclick="OwnerDashboard.closeTestModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="tb-save-btn"><i class="fa-solid fa-cloud-arrow-up"></i> Save & Schedule Assessment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Test Submissions & Leaderboard Modal -->
+  <div class="modal-overlay" id="test-submissions-modal" style="display: none;">
+    <div class="modal-card" style="max-width: 900px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid var(--card-border); padding-bottom: 14px;">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);" id="sub-modal-test-title">Assessment Results</h2>
+          <p class="page-subtitle" id="sub-modal-test-subtitle">Real-time candidate submissions and performance metrics.</p>
+        </div>
+        <button class="action-icon-btn" onclick="OwnerDashboard.closeSubmissionsModal()" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Quick Metrics Strip -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
+        <div class="stat-card" style="padding: 14px; background: var(--bg-main);">
+          <div style="font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase;">Total Submissions</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);" id="sub-metric-total">0</div>
+        </div>
+        <div class="stat-card" style="padding: 14px; background: var(--bg-main);">
+          <div style="font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase;">Average Score</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: var(--blue-500);" id="sub-metric-avg">0</div>
+        </div>
+        <div class="stat-card" style="padding: 14px; background: var(--bg-main);">
+          <div style="font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase;">Pass Rate</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: var(--accent-emerald);" id="sub-metric-pass">0%</div>
+        </div>
+        <div class="stat-card" style="padding: 14px; background: var(--bg-main);">
+          <div style="font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase;">Candidates Passed</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);" id="sub-metric-passed-count">0</div>
+        </div>
+      </div>
+
+      <!-- Submissions Table -->
+      <div class="admin-table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Marks Scored</th>
+              <th>Percentage</th>
+              <th>Status</th>
+              <th>Time Taken</th>
+              <th>Submitted Date</th>
+            </tr>
+          </thead>
+          <tbody id="test-submissions-tbody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Profile & Enrolled Courses Modal (Dashboard View) -->
+  <div class="modal-overlay" id="student-profile-modal" style="display: none;">
+    <div class="modal-card candidate-profile-modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 16px;">
+        <h3 id="owner-student-modal-title" style="font-size: 1.25rem; font-weight: 800; color: var(--text-main);">Candidate Profile & Enrolled Courses</h3>
+        <button class="action-icon-btn" onclick="OwnerDashboard.closeStudentProfileModal()" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="owner-student-modal-body">
+        <!-- Loaded dynamically via OwnerDashboard.viewStudentProfile(id) -->
+      </div>
+      <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--card-border); padding-top: 16px;">
+        <button class="btn btn-secondary" onclick="OwnerDashboard.closeStudentProfileModal()">Close Window</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/owner-dashboard.js"></script>
+</body>
+</html>
