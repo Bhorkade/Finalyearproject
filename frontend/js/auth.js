@@ -238,8 +238,8 @@ const Auth = {
         <div class="sidebar-user" id="sidebar-user-capsule">
           <img id="user-avatar-mini" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="Avatar">
           <div class="sidebar-user-info">
-            <div class="sidebar-user-name" id="user-name-mini">Platform Owner</div>
-            <div class="sidebar-user-role" id="user-role-mini">Administrator</div>
+            <div class="sidebar-user-name" id="user-name-mini">Shrikar Bhorkade</div>
+            <div class="sidebar-user-role" id="user-role-mini">Platform Owner</div>
           </div>
         </div>
       `;
@@ -287,7 +287,7 @@ const Auth = {
     const menu = document.getElementById("header-dropdown-menu");
     if (!menu) return;
     const currentUser = user || this.getUser() || {};
-    const displayName = currentUser.name || (role === "owner" ? "Platform Owner" : "Student");
+    const displayName = currentUser.name || (role === "owner" ? "Shrikar Bhorkade" : "Student");
     const displayEmail = currentUser.email || "";
 
     if (role === "owner") {

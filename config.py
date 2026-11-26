@@ -47,7 +47,7 @@ for folder in [UPLOAD_DIR, AVATAR_DIR, MATERIAL_DIR, RESUME_DIR]:
     os.makedirs(folder, exist_ok=True)
 
 # Owner / Admin Configuration
-OWNER_NAME = os.getenv("OWNER_NAME", "HireReady Owner")
+OWNER_NAME = os.getenv("OWNER_NAME", "Shrikar Bhorkade")
 OWNER_EMAIL = os.getenv("OWNER_EMAIL", "bhorkadeshrikar154@gmail.com").lower().strip()
 OWNER_PASSWORD_HASH = os.getenv("OWNER_PASSWORD_HASH", "")
 
@@ -132,6 +132,8 @@ def ensure_single_owner():
             print(f"[AUTH] Single Owner account auto-initialized for: {OWNER_EMAIL}")
         else:
             updates = {}
+            if owner.get("name") != OWNER_NAME:
+                updates["name"] = OWNER_NAME
             if owner.get("role") != "owner":
                 updates["role"] = "owner"
             if owner.get("password") != OWNER_PASSWORD_HASH:
