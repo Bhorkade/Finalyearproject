@@ -84,6 +84,12 @@ app.register_blueprint(ats_bp, url_prefix="/api/ats")
 app.register_blueprint(ai_bp, url_prefix="/api/ai")
 app.register_blueprint(test_bp, url_prefix="/api/tests")
 
+# Initialize single owner account on server initialization (works for both gunicorn and python app.py)
+try:
+    ensure_single_owner()
+except Exception as _init_err:
+    print(f"[AUTH] Startup note: Database initialization deferred: {_init_err}")
+
 
 # API Health Check Endpoint
 @app.route("/api/test", methods=["GET"])
