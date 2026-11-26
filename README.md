@@ -3,6 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.14%2B-blue.svg)](https://python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.1%2B-black.svg)](https://flask.palletsprojects.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-PyMongo-brightgreen.svg)](https://www.mongodb.com/)
+[![CI/CD Pipeline](https://github.com/Sanjivani-University-SET/2026-2027-SET-Hireready-Ai-Learn-Build/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/Sanjivani-University-SET/2026-2027-SET-Hireready-Ai-Learn-Build/actions)
 [![License](https://img.shields.io/badge/License-ISC-purple.svg)](LICENSE)
 
 ## Problem Statement
@@ -181,3 +182,21 @@ hireready/
 | **Owner / Admin** | `bhorkadeshrikar154@gmail.com` | `Vedshrii@15` | [http://localhost:5000/owner](http://localhost:5000/owner) |
 | **New Student** | *(Self-register)* | *(Your chosen password)* | [http://localhost:5000/pages/register.html](http://localhost:5000/pages/register.html) |
 | **Existing Student** | `student.demo@hireready.ai` | `Student123!` | [http://localhost:5000/pages/login.html](http://localhost:5000/pages/login.html) |
+
+---
+
+## 4. Automated CI/CD Pipeline
+
+The project features a full **GitHub Actions CI/CD Pipeline** (`.github/workflows/ci-cd.yml`):
+
+1. **Continuous Integration (CI):**
+   - Automatically spins up an isolated **MongoDB 7.0 container** service in GitHub Actions.
+   - Installs dependencies from `requirements.txt`.
+   - Runs Python syntax validation and bytecode compilation checks.
+   - Launches the HireReady platform and executes end-to-end regression suites:
+     - `tests/test_e2e.py` (All 17 Features)
+     - `tests/test_assessments.py` (Screening & Grading Engine)
+     - `tests/test_student_profile_courses.py` (Profile, CMS, & UI Modals)
+2. **Continuous Deployment (CD):**
+   - Triggers production deployment to cloud hosting (Render / Railway) automatically on every push to the `main` branch once all CI checks pass.
+

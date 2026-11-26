@@ -84,9 +84,15 @@ app.register_blueprint(ats_bp, url_prefix="/api/ats")
 app.register_blueprint(ai_bp, url_prefix="/api/ai")
 app.register_blueprint(test_bp, url_prefix="/api/tests")
 
-# Initialize single owner account on server initialization (works for both gunicorn and python app.py)
+# Initialize single owner account and seed collections on startup (works for both gunicorn and python app.py)
 try:
     ensure_single_owner()
+    from services.course_service import seed_default_courses
+    from services.material_service import seed_default_materials
+    from services.test_service import seed_default_tests
+    seed_default_courses()
+    seed_default_materials()
+    seed_default_tests()
 except Exception as _init_err:
     print(f"[AUTH] Startup note: Database initialization deferred: {_init_err}")
 

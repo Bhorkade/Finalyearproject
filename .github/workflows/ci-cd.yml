@@ -1,0 +1,112 @@
+name: HireReady CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  # =========================================================
+  # 1. CONTINUOUS INTEGRATION (CI): Lint, Compile & Automated Tests
+  # =========================================================
+  test-and-verify:
+    name: Run Automated Tests & Quality Checks
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install flake8
+
+      - name: Python Syntax & Bytecode Compilation Check
+        run: |
+          python -m py_compile app.py config.py
+          python -m py_compile routes/*.py
+          python -m py_compile services/*.py
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Configure Test Environment Variables
+        run: |
+          cat << 'EOF' > .env
+          MONGO_URI=mongodb://127.0.0.1:27017/hireready
+          PORT=5000
+          FRONTEND_URL=http://localhost:5000
+          NODE_ENV=testing
+          SECRET_KEY=ci_testing_super_secret_flask_key_2026
+          OWNER_NAME=Shrikar Bhorkade
+          OWNER_EMAIL=bhorkadeshrikar154@gmail.com
+          OWNER_PASSWORD_HASH=$2b$10$OPdwmHKC0GHeRB9pAjrc3e9fQKrN0YyQdSox0DWPCarWaF6ffCdny
+          EOF
+
+      - name: Start HireReady Flask Application (Background)
+        run: |
+          python app.py &
+          echo "Waiting for HireReady API to become active..."
+          for i in {1..30}; do
+            if curl -s http://127.0.0.1:5000/api/test | grep -q "HireReady"; then
+              echo "Server successfully booted and responding on port 5000!"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Run E2E Full-Stack Verification Suite
+        run: |
+          python tests/test_e2e.py
+
+      - name: Run Technical Assessment Engine Tests
+        run: |
+          python tests/test_assessments.py
+
+      - name: Run Student Profile & Course Integration Tests
+        run: |
+          python tests/test_student_profile_courses.py
+
+  # =========================================================
+  # 2. CONTINUOUS DEPLOYMENT (CD): Production Release
+  # =========================================================
+  deploy-to-production:
+    name: Deploy to Production
+    needs: test-and-verify
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Trigger Cloud Deploy (Render / Webhook)
+        run: |
+          echo "========================================================="
+          echo ">> HireReady CI Quality Gate Passed Successfully!"
+          echo ">> Ready for Production Deployment."
+          echo "========================================================="
+          if [ -n "${{ secrets.RENDER_DEPLOY_HOOK_URL }}" ]; then
+            echo "Triggering Render Production Deploy Hook..."
+            RESPONSE=$(curl -sS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}")
+            echo "Deploy response: $RESPONSE"
+          else
+            echo "NOTE: RENDER_DEPLOY_HOOK_URL repository secret is not set."
+            echo "Render will auto-deploy the latest commit directly via its native GitHub integration."
+          fi

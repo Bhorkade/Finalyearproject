@@ -3,9 +3,84 @@ from bson import ObjectId
 from config import courses_col, enrollments_col, serialize_doc
 from services.auth_service import record_activity
 
+DEFAULT_SEEDED_COURSES = [
+    {
+        "_id": ObjectId("6abbcd447f492941b5a5cafe"),
+        "title": "Full-Stack Web Development Masterclass 2026",
+        "description": "Master modern web development with React 19, Next.js 15, Node.js microservices, TypeScript, PostgreSQL, and AWS deployment.",
+        "category": "Development",
+        "difficulty": "Intermediate",
+        "duration": "32 Hours",
+        "thumbnail": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80",
+        "instructor": "Dr. Sarah Jenkins",
+        "isPublished": True,
+        "enrolledCount": 0,
+        "modules": [
+            {"title": "Modern Frontend Architecture", "lessons": [{"title": "React 19 Hooks & Server Components", "duration": "45m"}]},
+            {"title": "Backend Microservices", "lessons": [{"title": "Scalable REST APIs with Flask & Node", "duration": "60m"}]}
+        ]
+    },
+    {
+        "_id": ObjectId("6abbcd447f492941b5a5cb05"),
+        "title": "Data Structures & Algorithms for System Design & FAANG",
+        "description": "Comprehensive roadmap covering dynamic programming, graph algorithms, and low-level system designs.",
+        "category": "Algorithms",
+        "difficulty": "All Levels",
+        "duration": "45 Hours",
+        "thumbnail": "https://images.unsplash.com/photo-1516116211223-4c7141467428?auto=format&fit=crop&w=600&q=80",
+        "instructor": "Michael Chang",
+        "isPublished": True,
+        "enrolledCount": 0,
+        "modules": [
+            {"title": "Core Problem Solving", "lessons": [{"title": "Two Pointers and Sliding Window", "duration": "50m"}]}
+        ]
+    },
+    {
+        "_id": ObjectId("6abbcd447f492941b5a5cb09"),
+        "title": "AI Engineering & LLM Application Mastery",
+        "description": "Build production GenAI workflows, LangChain agents, Vector RAG pipelines, and fine-tune open-source models.",
+        "category": "AI & ML",
+        "difficulty": "Advanced",
+        "duration": "28 Hours",
+        "thumbnail": "https://images.unsplash.com/photo-1677442136019-21780efad99a?auto=format&fit=crop&w=600&q=80",
+        "instructor": "Elena Rostova",
+        "isPublished": True,
+        "enrolledCount": 0,
+        "modules": []
+    },
+    {
+        "_id": ObjectId("6adef515d5a00a68529f534f"),
+        "title": "Machine Learning Fundamentals & Neural Networks",
+        "description": "From regression and gradient descent to deep learning models and PyTorch deployment.",
+        "category": "Development",
+        "difficulty": "Intermediate",
+        "duration": "20 Hours",
+        "thumbnail": "https://images.unsplash.com/photo-1516116211223-4c7141467428?auto=format&fit=crop&w=600&q=80",
+        "instructor": "HireReady Faculty",
+        "isPublished": True,
+        "enrolledCount": 0,
+        "modules": []
+    }
+]
+
+
+def seed_default_courses():
+    """Seeds default courses if courses collection is empty."""
+    try:
+        if courses_col.count_documents({}) == 0:
+            for item in DEFAULT_SEEDED_COURSES:
+                doc = dict(item)
+                doc["createdAt"] = datetime.utcnow()
+                doc["updatedAt"] = datetime.utcnow()
+                courses_col.insert_one(doc)
+            print("[COURSES] Seeded default courses into MongoDB")
+    except Exception as e:
+        print(f"[COURSES] Error seeding courses: {e}")
+
 
 def get_courses(is_owner: bool = False, search: str = None, category: str = None) -> list:
     """Retrieves course list with optional search and category filters."""
+    seed_default_courses()
     query = {}
     if not is_owner:
         query["isPublished"] = True

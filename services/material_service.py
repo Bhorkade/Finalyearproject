@@ -10,9 +10,49 @@ ALLOWED_EXTENSIONS = {
     "pdf", "docx", "doc", "pptx", "ppt", "txt", "zip", "rar", "md", "json", "csv", "epub"
 }
 
+DEFAULT_SEEDED_MATERIALS = [
+    {
+        "_id": ObjectId("6ad0e8785f2acbab8f2bd82c"),
+        "title": "Data Structures & Algorithms Comprehensive Roadmap 2026",
+        "description": "Master Dynamic Programming, Graphs, Sliding Window, Two Pointers, and Binary Trees with 150+ categorized LeetCode problem breakdowns.",
+        "category": "Algorithms & DSA",
+        "fileUrl": "/uploads/materials/mat-starter-1792075896763-176-DSA_Comprehensive_Roadmap_2026.pdf",
+        "fileName": "Top_100_Technical_Interview_Questions.pdf",
+        "fileSize": 102400,
+        "downloads": 12,
+        "isPublished": True
+    },
+    {
+        "_id": ObjectId("6ad0e8785f2acbab8f2bd830"),
+        "title": "Top 100 Technical Interview Questions & Model Answers",
+        "description": "Core software engineering interview cheat sheets with STAR method answers.",
+        "category": "Interview Cheatsheets",
+        "fileUrl": "/uploads/materials/mat-starter-1792075896994-20-Top_100_Technical_Interview_Questions.pdf",
+        "fileName": "Top_100_Technical_Interview_Questions.pdf",
+        "fileSize": 102400,
+        "downloads": 45,
+        "isPublished": True
+    }
+]
+
+
+def seed_default_materials():
+    """Seeds default study materials if collection is empty."""
+    try:
+        if materials_col.count_documents({}) == 0:
+            for item in DEFAULT_SEEDED_MATERIALS:
+                doc = dict(item)
+                doc["createdAt"] = datetime.utcnow()
+                doc["updatedAt"] = datetime.utcnow()
+                materials_col.insert_one(doc)
+            print("[MATERIALS] Seeded default study materials into MongoDB")
+    except Exception as e:
+        print(f"[MATERIALS] Error seeding materials: {e}")
+
 
 def get_materials(is_owner: bool = False, search: str = None, category: str = None, course_id: str = None) -> list:
     """Lists study materials with filtering."""
+    seed_default_materials()
     query = {}
     if not is_owner:
         query["isPublished"] = True
