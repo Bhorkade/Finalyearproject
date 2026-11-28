@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # HireReady AI – Learn, Build, Practice & Get Hired
 
 [![Python](https://img.shields.io/badge/Python-3.14%2B-blue.svg)](https://python.org/)
@@ -200,3 +201,7 @@ The project features a full **GitHub Actions CI/CD Pipeline** (`.github/workflow
 2. **Continuous Deployment (CD):**
    - Triggers production deployment to cloud hosting (Render / Railway) automatically on every push to the `main` branch once all CI checks pass.
 
+=======
+# HireReady
+This is my final year project
+>>>>>>> 0e8726c4989db7cb51c92e57c9ae757880bab76a
