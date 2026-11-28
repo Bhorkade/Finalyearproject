@@ -3,10 +3,19 @@ from services.auth_service import get_current_user
 from services.ai_service import (
     chat_with_career_coach,
     evaluate_mock_interview,
-    execute_code_sandbox
+    execute_code_sandbox,
+    get_ai_status
 )
 
 ai_bp = Blueprint("ai", __name__)
+
+
+@ai_bp.route("/status", methods=["GET"])
+def ai_status():
+    return jsonify({
+        "success": True,
+        "data": get_ai_status()
+    }), 200
 
 
 @ai_bp.route("/chat", methods=["POST"])
@@ -14,8 +23,15 @@ def ai_chat():
     user = get_current_user(request)
     data = request.get_json(silent=True) or {}
     message = data.get("message", "")
+    history = data.get("history") or []
+    context = data.get("context") or {}
 
-    response = chat_with_career_coach(message, user_context=user)
+    response = chat_with_career_coach(
+        message,
+        user_context=user,
+        history=history,
+        page_context=context
+    )
     return jsonify({
         "success": True,
         "data": response

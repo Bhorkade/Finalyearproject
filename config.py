@@ -20,6 +20,10 @@ PORT = int(os.getenv("PORT", 5000))
 SECRET_KEY = os.getenv("SECRET_KEY", "hireready_default_super_secret_key_2026")
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5000")
 
+# Groq AI Configuration
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+
 # Database Configuration
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://127.0.0.1:27017/hireready")
 client = MongoClient(MONGO_URI)

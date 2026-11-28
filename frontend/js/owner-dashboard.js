@@ -888,7 +888,7 @@ const OwnerDashboard = {
 
               <!-- Quick Badges -->
               <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
-                <span class="badge badge-cyan" style="font-weight: 700;"><i class="fa-solid fa-file-invoice"></i> ATS Score: ${student.atsScore || 85}/100</span>
+                ${student.atsScore ? `<span class="badge badge-cyan" style="font-weight: 700;"><i class="fa-solid fa-file-invoice"></i> ATS Score: ${student.atsScore}/100</span>` : `<span class="badge" style="background: rgba(148, 163, 184, 0.15); color: var(--text-dim); font-weight: 700;"><i class="fa-solid fa-file-circle-xmark"></i> Resume Not Scanned</span>`}
                 <span class="badge badge-amber" style="font-weight: 700;"><i class="fa-solid fa-fire"></i> ${student.streak || 1} Day Streak</span>
                 <span class="badge" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6; font-weight: 700;"><i class="fa-solid fa-bolt"></i> ${student.xp || 100} XP</span>
               </div>

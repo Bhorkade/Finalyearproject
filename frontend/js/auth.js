@@ -343,7 +343,7 @@ const Auth = {
     }
 
     // 2. Top Header Profile Capsule & Dropdown
-    const headerAvatar = document.getElementById("header-user-avatar");
+    const headerAvatar = document.getElementById("header-user-avatar") || document.getElementById("header-avatar");
     const headerName = document.getElementById("header-user-name");
     const headerRole = document.getElementById("header-user-role");
     const dropdownName = document.getElementById("dropdown-user-name");

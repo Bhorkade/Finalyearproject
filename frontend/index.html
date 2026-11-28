@@ -295,7 +295,7 @@
                 <h3>ATS Match Grade: <span style="color: var(--accent-emerald);">Strong Match</span></h3>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div class="grid-2-col">
                 <div style="padding: 16px; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius-sm); border: 1px solid rgba(16, 185, 129, 0.3);">
                   <h4 style="color: var(--accent-emerald); margin-bottom: 8px;"><i class="fa-solid fa-circle-check"></i> Matched Keywords</h4>
                   <div style="display: flex; flex-wrap: wrap; gap: 6px;">
@@ -891,15 +891,15 @@
           </div>
 
           <div style="max-width: 800px; margin: 0 auto;">
-            <div id="quiz-selection-box" style="display: flex; gap: 16px; margin-bottom: 24px;">
-              <div class="glass-card" style="padding: 24px; flex: 1; cursor: pointer;" onclick="startQuiz('js')">
+            <div id="quiz-selection-box" style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+              <div class="glass-card" style="padding: 24px; flex: 1 1 260px; cursor: pointer;" onclick="startQuiz('js')">
                 <span class="badge badge-cyan" style="margin-bottom: 8px;">JavaScript</span>
-                <h3>JavaScript Engine & ES6+ Mastery</h3>
+                <h3>JavaScript Engine &amp; ES6+ Mastery</h3>
                 <p class="page-subtitle">2 Questions • 10 Minutes</p>
               </div>
-              <div class="glass-card" style="padding: 24px; flex: 1; cursor: pointer;" onclick="startQuiz('dsa')">
+              <div class="glass-card" style="padding: 24px; flex: 1 1 260px; cursor: pointer;" onclick="startQuiz('dsa')">
                 <span class="badge badge-purple" style="margin-bottom: 8px;">Algorithms</span>
-                <h3>DSA & Complexity Analysis</h3>
+                <h3>DSA &amp; Complexity Analysis</h3>
                 <p class="page-subtitle">1 Question • 15 Minutes</p>
               </div>
             </div>
@@ -927,9 +927,9 @@
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px;">
+          <div class="grid-interview-split">
             <div>
-              <div class="glass-card" style="position: relative; height: 380px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #050811;">
+              <div class="glass-card mock-interview-video-box">
                 <div style="text-align: center; color: var(--text-muted);" id="webcam-placeholder">
                   <i class="fa-solid fa-video-slash" style="font-size: 3rem; margin-bottom: 12px; display: block;"></i>
                   <p>Click "Start AI Interview" to activate simulator</p>
@@ -975,19 +975,23 @@
         <section class="page-view" id="page-chatbot" style="display: none;">
           <div class="page-header">
             <div>
-              <h2 class="page-title">AI Career Assistant (HireBot)</h2>
-              <p class="page-subtitle">Get instant answers for salary negotiations, resume advice, and interview prep</p>
+              <h2 class="page-title" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span>AI Career Assistant (HireBot)</span>
+                <span class="badge badge-indigo" data-hirebot-status>Checking Groq AI...</span>
+              </h2>
+              <p class="page-subtitle">Get instant answers for salary negotiations, resume advice, coding doubts, and interview prep</p>
             </div>
+            <button class="btn btn-secondary btn-sm" onclick="App.clearChat('chat-messages-box')"><i class="fa-solid fa-trash-can"></i> Clear Chat</button>
           </div>
 
-          <div class="glass-card" style="display: flex; flex-direction: column; height: 500px;">
-            <div id="chat-messages-box" style="flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column;">
-              <div class="chat-bubble ai" style="padding: 12px 18px; background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 12px; align-self: flex-start; max-width: 80%;">
-                Hello! I am your HireReady AI Career Coach. Ask me anything regarding interview preparation, salary negotiation strategies, or resume optimization!
+          <div class="glass-card chatbot-card">
+            <div id="chat-messages-box" class="chat-messages-box">
+              <div class="chat-bubble ai">
+                Hello! I am your HireReady AI Career Coach powered by Groq. Ask me anything regarding interview preparation, DSA, salary negotiation strategies, or resume optimization!
               </div>
             </div>
 
-            <div style="padding: 16px; border-top: 1px solid var(--card-border); display: flex; gap: 12px;">
+            <div class="chat-input-bar">
               <input type="text" class="form-control" id="chat-user-input" placeholder="Type your career question (e.g. How do I negotiate salary?)..." onkeypress="if(event.key==='Enter') App.sendChatMessage()">
               <button class="btn btn-primary" onclick="App.sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
             </div>

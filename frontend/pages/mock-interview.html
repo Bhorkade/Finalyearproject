@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Mock Interview & Career Chatbot — HireReady</title>
-  <meta name="description" content="AI-guided video interview simulator with STAR method scoring and real-time career chatbot coach.">
+  <meta name="description" content="AI-guided video interview simulator with STAR method scoring and real-time Groq AI career chatbot coach.">
 
   <style>
     #auth-cloak {
@@ -25,9 +25,9 @@
     <div style="font-size: 0.9rem; letter-spacing: 0.04em;">Verifying authorization...</div>
   </div>
 
-  <link rel="stylesheet" href="../css/main.css?v=3.2">
-  <link rel="stylesheet" href="../css/dashboard.css?v=3.2">
-  <link rel="stylesheet" href="../css/student.css?v=3.2">
+  <link rel="stylesheet" href="../css/main.css?v=3.6">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.6">
+  <link rel="stylesheet" href="../css/student.css?v=3.6">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="icon" type="image/png" href="../assets/images/favicon.png">
 </head>
@@ -36,14 +36,14 @@
 
   <div class="app-container">
     <aside class="app-sidebar" id="app-sidebar">
-      <!-- Populated dynamically via Auth.renderNavigation('student', 'interview') -->
+      <!-- Populated dynamically via Auth.renderNavigation('student', 'mock-interview') -->
     </aside>
 
     <main class="app-main">
       <header class="top-nav">
-        <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
           <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
-          <div style="font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+          <div class="nav-page-title" style="display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
             <i class="fa-solid fa-video" style="color: var(--accent-cyan);"></i>
             <span>AI Mock Interview Simulator</span>
           </div>
@@ -65,20 +65,20 @@
         </div>
       </header>
 
-      <div class="content-viewport" style="padding: 24px;">
-        <div class="page-header" style="margin-bottom: 24px;">
+      <div class="content-viewport">
+        <div class="page-header">
           <div>
-            <h2 class="page-title">AI Video Mock Interview Simulator & Career Coach</h2>
+            <h2 class="page-title">AI Video Mock Interview Simulator &amp; Career Coach</h2>
             <p class="page-subtitle">Practice live behavioral and technical interview questions with instant AI feedback</p>
           </div>
         </div>
 
         <!-- Video Simulation Row -->
-        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; margin-bottom: 32px;">
+        <div class="grid-interview-split" style="margin-bottom: 24px;">
           <div>
-            <div class="glass-card" style="position: relative; height: 380px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #050811; border-radius: var(--radius-md);">
-              <div style="text-align: center; color: var(--text-muted);" id="webcam-placeholder">
-                <i class="fa-solid fa-video-slash" style="font-size: 3.5rem; margin-bottom: 14px; display: block; color: var(--text-dim);"></i>
+            <div class="glass-card mock-interview-video-box">
+              <div style="text-align: center; color: var(--text-muted); padding: 20px;" id="webcam-placeholder">
+                <i class="fa-solid fa-video-slash" style="font-size: 3.2rem; margin-bottom: 12px; display: block; color: var(--text-dim);"></i>
                 <p style="font-size: 1rem; margin-bottom: 6px;">Simulator Camera Ready</p>
                 <p style="font-size: 0.8rem; color: var(--text-dim);">Click below to start video practice simulation</p>
               </div>
@@ -94,20 +94,25 @@
               </div>
             </div>
 
-            <div style="margin-top: 18px; display: flex; gap: 12px; justify-content: center;">
+            <div style="margin-top: 16px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
               <button class="btn btn-primary" id="start-interview-btn" onclick="startInterview()"><i class="fa-solid fa-play"></i> Start AI Interview</button>
-              <button class="btn btn-secondary" id="stop-interview-btn" onclick="stopInterview()" style="display: none;"><i class="fa-solid fa-stop"></i> Finish & View Evaluation</button>
+              <button class="btn btn-secondary" id="stop-interview-btn" onclick="stopInterview()" style="display: none;"><i class="fa-solid fa-stop"></i> Finish &amp; View Evaluation</button>
             </div>
           </div>
 
           <div>
-            <div class="glass-card" style="padding: 24px; height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="glass-card" style="padding: 22px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
               <div>
                 <span class="badge badge-cyan">Google / Amazon Tier Question</span>
-                <h3 id="current-question-title" style="margin: 14px 0; font-size: 1.15rem; line-height: 1.4;">Tell me about a time you handled a critical technical disagreement on a production system.</h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">Structure your response using the <strong>STAR</strong> framework: <em>Situation, Task, Action, and Measurable Result</em>.</p>
-                
-                <div style="padding: 14px; background: rgba(0,0,0,0.25); border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 16px;">
+                <h3 id="current-question-title" style="margin: 12px 0; font-size: 1.1rem; line-height: 1.45;">Tell me about a time you handled a critical technical disagreement on a production system.</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;">Structure your response using the <strong>STAR</strong> framework: <em>Situation, Task, Action, and Measurable Result</em>.</p>
+
+                <div class="form-group" style="margin-bottom: 12px;">
+                  <label for="interview-answer-input" style="font-size: 0.8rem;">Your Practice Response (evaluated by AI):</label>
+                  <textarea id="interview-answer-input" class="form-control" rows="4" placeholder="Type your STAR response here before clicking Finish &amp; View Evaluation..."></textarea>
+                </div>
+
+                <div style="padding: 12px; background: var(--bg-tertiary); border: 1px solid var(--card-border); border-radius: var(--radius-sm); font-size: 0.82rem;">
                   <strong style="color: var(--text-main);">Required Rubric Criteria:</strong>
                   <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
                     <span class="badge badge-indigo">STAR Method</span>
@@ -117,32 +122,50 @@
                 </div>
               </div>
 
-              <div style="border-top: 1px solid var(--card-border); pt-3; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 0.8rem; color: var(--text-dim);">Practice Round 1 of 5</span>
-                <button class="btn btn-secondary btn-sm" onclick="nextInterviewQuestion()"><i class="fa-solid fa-shuffle"></i> Next Question</button>
+              <div style="border-top: 1px solid var(--card-border); padding-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <span id="practice-round-label" style="font-size: 0.8rem; color: var(--text-dim);">Practice Round 1 of 5</span>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button class="btn btn-secondary btn-sm" onclick="askBotAboutCurrentQuestion()"><i class="fa-solid fa-robot"></i> Ask HireBot</button>
+                  <button class="btn btn-secondary btn-sm" onclick="nextInterviewQuestion()"><i class="fa-solid fa-shuffle"></i> Next Question</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
+        <!-- Evaluation Result Card (populated after interview finish) -->
+        <div id="interview-evaluation-card" class="glass-card" style="display: none; padding: 22px; margin-bottom: 28px;"></div>
+
         <!-- AI Career Coach Chatbot Section -->
-        <div class="page-header" style="margin-bottom: 16px;">
+        <div class="page-header" style="margin-bottom: 14px;">
           <div>
-            <h3 style="font-size: 1.25rem; font-weight: 700;"><i class="fa-solid fa-robot" style="color: var(--accent-indigo); margin-right: 8px;"></i> AI Career Coach & Interview Assistant (HireBot)</h3>
-            <p class="page-subtitle">Ask questions about interview answers, salary negotiation, or technical framing</p>
+            <h3 style="font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <i class="fa-solid fa-robot" style="color: var(--accent-indigo);"></i>
+              <span>AI Career Coach &amp; Interview Assistant (HireBot)</span>
+              <span class="badge badge-indigo" data-hirebot-status>Checking Groq AI...</span>
+            </h3>
+            <p class="page-subtitle">Ask anything — interview framing, DSA, coding concepts, resume tips, or salary negotiation (English / Hinglish)</p>
           </div>
+          <button class="btn btn-secondary btn-sm" onclick="App.clearChat('chat-messages-box')"><i class="fa-solid fa-trash-can"></i> Clear Chat</button>
         </div>
 
-        <div class="glass-card" style="display: flex; flex-direction: column; height: 420px; border-radius: var(--radius-md);">
-          <div id="chat-messages-box" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
-            <div class="chat-bubble ai" style="padding: 12px 18px; background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); border-radius: 12px; align-self: flex-start; max-width: 80%; line-height: 1.5;">
-              Hello! I am your HireReady AI Career Coach. Ask me how to frame your STAR answers, how to negotiate compensation, or how to tackle difficult system design questions!
+        <div class="glass-card chatbot-card">
+          <div class="chat-quick-chips">
+            <button type="button" class="chat-chip" onclick="App.sendQuickPrompt('Help me structure a strong STAR answer for the current interview question.')">STAR Answer Help</button>
+            <button type="button" class="chat-chip" onclick="App.sendQuickPrompt('Ask me a follow-up technical question for my target role.')">Mock Follow-up</button>
+            <button type="button" class="chat-chip" onclick="App.sendQuickPrompt('How should I negotiate my salary offer as a fresher or junior engineer?')">Salary Negotiation</button>
+            <button type="button" class="chat-chip" onclick="App.sendQuickPrompt('Explain time & space complexity of QuickSort vs MergeSort simply.')">DSA Quick Prep</button>
+          </div>
+
+          <div id="chat-messages-box" class="chat-messages-box">
+            <div class="chat-bubble ai">
+              Hello! I am <strong>HireBot</strong>, your Groq-powered AI Career Coach &amp; Interview Assistant. Ask me anything about the current interview question, coding/DSA doubts, resume improvements, or salary negotiation!
             </div>
           </div>
 
-          <div style="padding: 14px 18px; border-top: 1px solid var(--card-border); display: flex; gap: 10px; background: rgba(0,0,0,0.15);">
-            <input type="text" class="form-control" id="chat-user-input" placeholder="Ask career coach a question (e.g. How do I explain a resume gap?)..." onkeypress="if(event.key==='Enter') sendChat()">
-            <button class="btn btn-primary" onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+          <div class="chat-input-bar">
+            <input type="text" class="form-control" id="chat-user-input" placeholder="Ask HireBot anything (e.g. How do I answer this STAR question?)..." onkeypress="if(event.key==='Enter') sendChat()">
+            <button class="btn btn-primary" onclick="sendChat()" aria-label="Send message"><i class="fa-solid fa-paper-plane"></i></button>
           </div>
         </div>
       </div>
@@ -167,7 +190,15 @@
     function nextInterviewQuestion() {
       currentQIdx = (currentQIdx + 1) % interviewQuestions.length;
       document.getElementById("current-question-title").textContent = interviewQuestions[currentQIdx];
+      const roundLabel = document.getElementById("practice-round-label");
+      if (roundLabel) roundLabel.textContent = `Practice Round ${currentQIdx + 1} of ${interviewQuestions.length}`;
       App.showToast("New interview question loaded.", "info");
+    }
+
+    function askBotAboutCurrentQuestion() {
+      const q = document.getElementById("current-question-title")?.textContent?.trim();
+      App.sendQuickPrompt(`How should I structure a great answer for: "${q}"?`);
+      document.getElementById("chat-messages-box")?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     function startInterview() {
@@ -186,7 +217,7 @@
       const student = await Auth.requireStudent();
       if (!student) return;
 
-      Auth.renderNavigation("student", "interview");
+      Auth.renderNavigation("student", "mock-interview");
       Auth.updateSidebarUI(student);
       Auth.setupHeaderProfileDropdown();
       Auth.setupMobileDrawer();

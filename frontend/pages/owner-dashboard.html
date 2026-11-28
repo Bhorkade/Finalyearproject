@@ -237,7 +237,7 @@
         </div><!-- /.stats-grid -->
 
         <!-- Main Analytics & Logs Grid -->
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <div class="grid-sidebar-split">
           
           <!-- Left Column: Tests, Students & Activity -->
           <div>
@@ -390,7 +390,7 @@
         <input type="hidden" id="tb-edit-id" value="">
 
         <!-- Step 1: General Info -->
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px;">
+        <div class="grid-2-col" style="margin-bottom: 16px;">
           <div>
             <label class="form-label" style="font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; display: block;">Assessment Title *</label>
             <input type="text" id="tb-title" class="form-control" placeholder="e.g. JavaScript & React Core Competency Test" required style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--bg-main); color: var(--text-main);">
@@ -413,7 +413,7 @@
         </div>
 
         <!-- Schedule & Limits -->
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px;">
+        <div class="grid-4-col" style="margin-bottom: 22px;">
           <div>
             <label class="form-label" style="font-weight: 700; font-size: 0.82rem; margin-bottom: 6px; display: block;">Duration (Mins) *</label>
             <input type="number" id="tb-duration" class="form-control" value="30" min="5" max="180" required style="width: 100%; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--bg-main); color: var(--text-main);">
@@ -434,7 +434,7 @@
 
         <!-- Step 2: Question Builder -->
         <div style="border-top: 1px solid var(--card-border); padding-top: 18px; margin-bottom: 20px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
             <div>
               <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-circle-question" style="color: var(--blue-500);"></i>
@@ -475,7 +475,7 @@
       </div>
 
       <!-- Quick Metrics Strip -->
-      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
+      <div class="grid-4-col" style="margin-bottom: 20px;">
         <div class="stat-card" style="padding: 14px; background: var(--bg-main);">
           <div style="font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase;">Total Submissions</div>
           <div style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);" id="sub-metric-total">0</div>

@@ -25,9 +25,9 @@
     <div style="font-size: 0.9rem; letter-spacing: 0.04em;">Verifying candidate authorization...</div>
   </div>
 
-  <link rel="stylesheet" href="../css/main.css?v=3.5">
-  <link rel="stylesheet" href="../css/dashboard.css?v=3.5">
-  <link rel="stylesheet" href="../css/student.css?v=3.5">
+  <link rel="stylesheet" href="../css/main.css?v=3.6">
+  <link rel="stylesheet" href="../css/dashboard.css?v=3.6">
+  <link rel="stylesheet" href="../css/student.css?v=3.6">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="icon" type="image/png" href="../assets/images/favicon.png">
 </head>
@@ -41,15 +41,18 @@
 
     <main class="app-main">
       <header class="top-nav">
-        <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
           <button class="action-icon-btn d-lg-none" id="mobile-sidebar-toggle" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
-          <div style="font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+          <div class="nav-page-title" style="display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
             <i class="fa-solid fa-list-check" style="color: var(--blue-500);"></i>
             <span>Technical Screening Tests</span>
           </div>
         </div>
 
         <div class="top-actions">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="toggleMockTestBot()" title="Open Groq AI Doubt Assistant">
+            <i class="fa-solid fa-robot" style="color: var(--blue-500);"></i> <span class="hide-xs">AI Assistant</span>
+          </button>
           <button class="action-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme"><i class="fa-solid fa-moon"></i></button>
 
           <div class="header-profile-capsule" id="header-user-capsule" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false">
@@ -65,7 +68,7 @@
         </div>
       </header>
 
-      <div class="content-viewport" style="padding: 24px;">
+      <div class="content-viewport">
         
         <!-- Main Assessment Portal View -->
         <div id="assessment-portal-view">
@@ -74,12 +77,12 @@
               <span class="badge" style="background: rgba(29, 114, 254, 0.1); color: var(--blue-500); border: 1px solid rgba(29, 114, 254, 0.25); font-weight: 700; margin-bottom: 8px; display: inline-block;">
                 <i class="fa-solid fa-graduation-cap"></i> Evaluated Readiness
               </span>
-              <h2 class="page-title" style="font-size: 1.6rem; font-weight: 800; color: var(--text-main);">Assessments & Online Tests</h2>
+              <h2 class="page-title" style="font-size: 1.6rem; font-weight: 800; color: var(--text-main);">Assessments &amp; Online Tests</h2>
               <p class="page-subtitle">Complete scheduled examinations assigned by your instructors and track your readiness score.</p>
             </div>
             
             <!-- Tab Navigation Strip -->
-            <div style="display: flex; gap: 6px; background: var(--bg-tertiary); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--card-border);">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; background: var(--bg-tertiary); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--card-border);">
               <button class="btn btn-sm btn-primary" id="tab-scheduled-btn" onclick="switchTestTab('scheduled')"><i class="fa-solid fa-calendar-check"></i> Scheduled Tests</button>
               <button class="btn btn-sm btn-secondary" id="tab-practice-btn" onclick="switchTestTab('practice')"><i class="fa-solid fa-dumbbell"></i> Practice Quizzes</button>
               <button class="btn btn-sm btn-secondary" id="tab-history-btn" onclick="switchTestTab('history')"><i class="fa-solid fa-clock-rotate-left"></i> My Scores</button>
@@ -241,14 +244,14 @@
               </div>
 
               <!-- Question Navigation Controls -->
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; pt-3; border-top: 1px solid var(--card-border); padding-top: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 24px; border-top: 1px solid var(--card-border); padding-top: 16px;">
                 <button class="btn btn-secondary" id="exam-prev-btn" onclick="prevQuestion()" disabled><i class="fa-solid fa-arrow-left"></i> Previous</button>
                 <button class="btn btn-primary" id="exam-next-btn" onclick="nextQuestion()">Next Question <i class="fa-solid fa-arrow-right"></i></button>
               </div>
             </div>
 
             <!-- Submit Strip -->
-            <div style="display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px 20px;">
               <div style="font-size: 0.85rem; color: var(--text-dim);">
                 <i class="fa-solid fa-circle-info" style="color: var(--blue-500); margin-right: 6px;"></i> Answer all questions before final submission.
               </div>
@@ -262,31 +265,31 @@
 
         <!-- SCORECARD / RESULT VIEW -->
         <div id="exam-result-view" style="display: none; max-width: 860px; margin: 0 auto;">
-          <div class="glass-card" style="padding: 36px; text-align: center; margin-bottom: 24px;">
+          <div class="glass-card" style="padding: 28px; text-align: center; margin-bottom: 24px;">
             <div id="result-icon-box" style="font-size: 3.5rem; color: #10b981; margin-bottom: 14px;">
               <i class="fa-solid fa-award"></i>
             </div>
             <h2 style="font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px;" id="result-status-title">Assessment Completed!</h2>
             <p class="page-subtitle" id="result-test-name">Web Development Readiness Assessment</p>
 
-            <div style="display: flex; justify-content: center; gap: 24px; margin: 24px 0;">
-              <div style="background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 28px;">
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin: 24px 0;">
+              <div style="background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px 24px; min-width: 140px; flex: 1; max-width: 210px;">
                 <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Score Earned</div>
                 <div style="font-size: 1.8rem; font-weight: 800; color: var(--text-main);" id="result-score-val">0 / 0</div>
               </div>
-              <div style="background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 28px;">
+              <div style="background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px 24px; min-width: 140px; flex: 1; max-width: 210px;">
                 <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Percentage</div>
                 <div style="font-size: 1.8rem; font-weight: 800; color: var(--blue-500);" id="result-pct-val">0%</div>
               </div>
-              <div style="background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 28px;">
+              <div style="background: var(--bg-main); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px 24px; min-width: 140px; flex: 1; max-width: 210px;">
                 <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-dim); font-weight: 700;">Result</div>
                 <div style="font-size: 1.8rem; font-weight: 800; color: #10b981;" id="result-badge-val">PASSED</div>
               </div>
             </div>
 
-            <div style="display: flex; justify-content: center; gap: 12px;">
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;">
               <button class="btn btn-secondary" onclick="exitToPortal()"><i class="fa-solid fa-arrow-left"></i> Return to Portal</button>
-              <button class="btn btn-primary" onclick="toggleDetailedBreakdown()"><i class="fa-solid fa-list-check"></i> Review Answers & Explanations</button>
+              <button class="btn btn-primary" onclick="toggleDetailedBreakdown()"><i class="fa-solid fa-list-check"></i> Review Answers &amp; Explanations</button>
             </div>
           </div>
 
@@ -301,12 +304,99 @@
     </main>
   </div>
 
+  <!-- Floating Groq AI Mock Test Doubt Assistant -->
+  <button type="button" class="mock-test-ai-fab" id="mock-test-ai-fab" onclick="toggleMockTestBot()" aria-label="Open HireBot AI Assistant">
+    <i class="fa-solid fa-robot"></i>
+    <span>Ask HireBot AI</span>
+  </button>
+
+  <aside class="mock-test-ai-drawer" id="mock-test-ai-drawer" aria-hidden="true">
+    <div class="mock-test-ai-header">
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-robot" style="color: var(--accent-indigo);"></i>
+          <strong style="font-size: 0.96rem;">HireBot Study Assistant</strong>
+        </div>
+        <div style="margin-top: 4px;">
+          <span class="badge badge-indigo" data-hirebot-status style="font-size: 0.68rem;">Checking Groq AI...</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px; align-items: center;">
+        <button type="button" class="action-icon-btn" onclick="App.clearChat('mock-test-chat-box', 'Ask me any concept doubt from your mock tests, DSA, JavaScript, Python, or SQL!')" title="Clear chat">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+        <button type="button" class="action-icon-btn" onclick="toggleMockTestBot(false)" title="Close assistant">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-quick-chips" style="padding: 10px 14px;">
+      <button type="button" class="chat-chip" onclick="sendMockTestQuick('Explain the concept behind the current question without spoiling everything.')">Explain Concept</button>
+      <button type="button" class="chat-chip" onclick="sendMockTestQuick('Give me 3 quick practice tips for JavaScript & DSA tests.')">Test Tips</button>
+      <button type="button" class="chat-chip" onclick="sendMockTestQuick('What is ACID in databases with a simple example?')">ACID Example</button>
+    </div>
+
+    <div id="mock-test-chat-box" class="chat-messages-box" style="padding: 14px;">
+      <div class="chat-bubble ai">
+        Hi! Main <strong>HireBot</strong> hoon (Groq AI powered). Mock test ke kisi bhi topic, formula, ya concept me doubt ho toh poochho!
+      </div>
+    </div>
+
+    <div class="chat-input-bar" style="padding: 12px 14px;">
+      <input type="text" class="form-control" id="mock-test-chat-input" placeholder="Ask a mock test doubt..." onkeypress="if(event.key==='Enter') sendMockTestChat()">
+      <button type="button" class="btn btn-primary" onclick="sendMockTestChat()" aria-label="Send message"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </aside>
+
   <div id="toast-container" class="toast-container"></div>
 
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/app.js"></script>
   <script>
+    function toggleMockTestBot(forceOpen = null) {
+      const drawer = document.getElementById('mock-test-ai-drawer');
+      if (!drawer) return;
+      const shouldOpen = forceOpen === null ? !drawer.classList.contains('open') : Boolean(forceOpen);
+      drawer.classList.toggle('open', shouldOpen);
+      drawer.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+      if (shouldOpen) {
+        setTimeout(() => document.getElementById('mock-test-chat-input')?.focus(), 150);
+      }
+    }
+
+    function getMockTestChatContext() {
+      const isLive = document.getElementById('live-exam-view')?.style.display !== 'none';
+      if (isLive && currentExam) {
+        const q = currentExam.questions[currentQuestionIdx];
+        return {
+          mode: 'mock-test',
+          testTitle: currentExam.title || 'Mock Test',
+          category: currentExam.category || '',
+          currentQuestion: q ? q.question : ''
+        };
+      }
+      return {
+        mode: 'mock-test',
+        testTitle: 'Assessments & Practice Question Bank'
+      };
+    }
+
+    function sendMockTestChat() {
+      App.sendChatMessage({
+        inputId: 'mock-test-chat-input',
+        boxId: 'mock-test-chat-box',
+        getContext: getMockTestChatContext
+      });
+    }
+
+    function sendMockTestQuick(prompt) {
+      App.sendQuickPrompt(prompt, 'mock-test-chat-input', {
+        boxId: 'mock-test-chat-box',
+        getContext: getMockTestChatContext
+      });
+    }
     // State management for Assessment Engine
     let allScheduledTests = [];
     let currentExam = null;
@@ -615,7 +705,9 @@
       }).join("");
 
       document.getElementById('exam-prev-btn').disabled = (currentQuestionIdx === 0);
-      document.getElementById('exam-next-btn').textContent = (currentQuestionIdx === currentExam.questions.length - 1) ? "Review Summary" : "Next Question";
+      document.getElementById('exam-next-btn').innerHTML = (currentQuestionIdx === currentExam.questions.length - 1)
+        ? 'Review Summary <i class="fa-solid fa-check"></i>'
+        : 'Next Question <i class="fa-solid fa-arrow-right"></i>';
 
       renderNavGrid();
     }
@@ -707,7 +799,7 @@
           const isCorrect = (chosen === q.correct_option);
           if (isCorrect) earned += marks;
 
-          breakdown.append({
+          breakdown.push({
             question: q.question,
             options: q.options,
             selected_option: chosen,

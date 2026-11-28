@@ -69,18 +69,12 @@ const StudentDashboard = {
 
       if (analysis && (analysis.atsScore !== undefined || analysis.score !== undefined)) {
         this.renderAtsAnalysis(analysis);
-      } else if (this.user && typeof this.user.atsScore === "number" && this.user.atsScore > 0) {
-        this.renderEmptyAts(this.user.atsScore);
       } else {
-        this.renderEmptyAts(null);
+        this.renderEmptyAts();
       }
     } catch (err) {
       console.warn("Could not fetch latest ATS scan:", err.message);
-      if (this.user && typeof this.user.atsScore === "number" && this.user.atsScore > 0) {
-        this.renderEmptyAts(this.user.atsScore);
-      } else {
-        this.renderEmptyAts(null);
-      }
+      this.renderEmptyAts();
     }
   },
 
@@ -206,18 +200,16 @@ const StudentDashboard = {
     }
   },
 
-  renderEmptyAts(scoreFallback) {
+  renderEmptyAts() {
     const numEl = document.getElementById("ats-score-num");
     const dialEl = document.getElementById("ats-score-dial");
     const badgeEl = document.getElementById("ats-status-badge");
     const verdictEl = document.getElementById("ats-eval-verdict");
     const summaryEl = document.getElementById("ats-eval-summary");
     const statAts = document.getElementById("stat-ats-score");
-
-    if (scoreFallback) {
-      this.renderAtsAnalysis({ atsScore: scoreFallback, filename: "Profile Recorded Resume" });
-      return;
-    }
+    const subtitleEl = document.getElementById("ats-file-subtitle");
+    const lastScanEl = document.getElementById("ats-last-scanned-info");
+    const insightsText = document.getElementById("ats-insights-text");
 
     if (numEl) numEl.textContent = "--";
     if (statAts) statAts.textContent = "--";
@@ -225,15 +217,26 @@ const StudentDashboard = {
       dialEl.className = "ats-score-dial score-empty";
     }
     if (badgeEl) {
-      badgeEl.className = "badge badge-indigo";
+      badgeEl.className = "badge";
+      badgeEl.style.background = "rgba(148, 163, 184, 0.15)";
+      badgeEl.style.color = "var(--text-dim)";
       badgeEl.innerHTML = `<i class="fa-solid fa-file-arrow-up"></i> Pending Resume Upload`;
     }
     if (verdictEl) {
       verdictEl.style.color = "var(--text-main)";
-      verdictEl.textContent = "No Resume Scanned Yet";
+      verdictEl.textContent = "No Resume Uploaded Yet";
     }
     if (summaryEl) {
-      summaryEl.textContent = "Upload or drag your latest resume on the right. Our deterministic Python ATS engine will extract the text, compute your category score, and save it in MongoDB.";
+      summaryEl.textContent = "Upload or drag your latest resume (.pdf or .docx) on the right. Our deterministic Python ATS engine will extract the text, compute your category score, and save it in MongoDB.";
+    }
+    if (subtitleEl) {
+      subtitleEl.innerHTML = `<span><i class="fa-solid fa-circle-info"></i> No file analyzed yet</span>`;
+    }
+    if (lastScanEl) {
+      lastScanEl.innerHTML = `<i class="fa-regular fa-clock"></i> Never analyzed`;
+    }
+    if (insightsText) {
+      insightsText.textContent = "Upload your resume (.pdf or .docx) to see deterministic strengths, keyword matches, and improvement suggestions.";
     }
 
     this.updateBar("formatting", 0);

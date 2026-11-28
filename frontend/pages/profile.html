@@ -145,7 +145,7 @@
 
           <!-- Right Column: Edit Profile Form -->
           <div class="glass-card profile-form-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--card-border);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--card-border);">
               <div>
                 <h2 style="font-size: 1.18rem; font-weight: 700; color: var(--text-main);">Candidate Information</h2>
                 <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 2px;">Keep your professional tech credentials up to date</p>
@@ -154,7 +154,7 @@
             </div>
 
             <form id="profile-edit-form">
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div class="grid-2-col">
                 <div class="form-group">
                   <label for="edit-prof-name"><i class="fa-solid fa-user" style="color: var(--blue-500); margin-right: 6px;"></i> Full Name *</label>
                   <input type="text" class="form-control" id="edit-prof-name" placeholder="Your full name" required>
@@ -166,7 +166,7 @@
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div class="grid-2-col">
                 <div class="form-group">
                   <label for="edit-prof-email"><i class="fa-solid fa-envelope" style="color: var(--blue-500); margin-right: 6px;"></i> Account Email Address</label>
                   <input type="email" class="form-control" id="edit-prof-email" readonly style="opacity: 0.75; cursor: not-allowed;" title="Account email address cannot be changed">

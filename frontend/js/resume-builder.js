@@ -221,6 +221,11 @@ const ResumeBuilder = {
     this.updateControlsUI();
     this.updateFormatPillsUI();
     this.setupEventListeners();
+    this.fitPreviewToViewport();
+    if (!this._resizeBound) {
+      this._resizeBound = true;
+      window.addEventListener("resize", () => this.fitPreviewToViewport());
+    }
   },
 
   // Load draft from localStorage
@@ -392,19 +397,41 @@ const ResumeBuilder = {
     this.renderPreview();
   },
 
-  // Zoom control
-  setZoom(delta) {
-    if (delta === 1) {
-      this.config.zoom = 1.0;
+  // Auto-fit A4 paper into preview viewport when pane is narrower than A4
+  fitPreviewToViewport() {
+    if (this._manualZoom) return;
+    const viewport = document.querySelector(".rb-preview-viewport");
+    const paper = document.getElementById("resume-paper-preview");
+    if (!viewport || !paper) return;
+    const available = viewport.clientWidth - 36;
+    if (available > 0 && available < 794) {
+      this.config.zoom = Math.max(0.42, Number((available / 794).toFixed(2)));
     } else {
-      this.config.zoom = Math.max(0.6, Math.min(1.4, this.config.zoom + delta));
+      this.config.zoom = 1.0;
     }
+    this.applyPreviewZoom();
+  },
+
+  applyPreviewZoom() {
     const paper = document.getElementById("resume-paper-preview");
     if (paper) {
-      paper.style.transform = `scale(${this.config.zoom})`;
+      paper.style.transform = "";
+      paper.style.zoom = String(this.config.zoom);
     }
     const zoomText = document.getElementById("rb-zoom-val");
     if (zoomText) zoomText.textContent = `${Math.round(this.config.zoom * 100)}%`;
+  },
+
+  // Zoom control
+  setZoom(delta) {
+    if (delta === 1) {
+      this._manualZoom = false;
+      this.fitPreviewToViewport();
+      return;
+    }
+    this._manualZoom = true;
+    this.config.zoom = Math.max(0.45, Math.min(1.4, this.config.zoom + delta));
+    this.applyPreviewZoom();
   },
 
   // Toggle Fullscreen Preview Mode
@@ -419,6 +446,8 @@ const ResumeBuilder = {
       const btn = document.getElementById("rb-btn-preview-mode");
       if (btn) btn.innerHTML = `<i class="fa-solid fa-eye"></i> Fullscreen Preview`;
     }
+    this._manualZoom = false;
+    setTimeout(() => this.fitPreviewToViewport(), 50);
   },
 
   // Modal Handlers

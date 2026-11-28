@@ -102,9 +102,9 @@
 }
 
 .rb-format-pill {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 140px;
-  background: rgba(15, 34, 61, 0.7);
+  background: var(--bg-tertiary);
   border: 1.5px solid var(--card-border);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
@@ -118,17 +118,10 @@
   outline: none;
 }
 
-.rb-format-pill:hover {
-  border-color: var(--blue-400);
-  background: rgba(37, 99, 235, 0.1);
-  color: var(--text-main);
-  transform: translateY(-2px);
-}
-
 .rb-format-pill.active {
   border-color: var(--blue-500);
-  background: rgba(37, 99, 235, 0.18);
-  box-shadow: 0 0 14px rgba(37, 99, 235, 0.35);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.9), rgba(29, 114, 254, 0.95));
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
   color: #ffffff;
 }
 
@@ -235,8 +228,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  background: rgba(15, 34, 61, 0.6);
+  gap: 14px;
+  background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-md);
   padding: 12px 18px;
@@ -299,14 +292,14 @@
 /* Main Two-Column Grid */
 .rb-main-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 24px;
   align-items: start;
 }
 
 @media (max-width: 1100px) {
   .rb-main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -315,6 +308,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 /* Form Section Accordion Card */
@@ -404,8 +398,8 @@
 }
 
 .rb-item-entry {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-sm);
   padding: 14px;
   position: relative;
@@ -471,10 +465,17 @@
 /* --- Right Column: Live Resume Preview --- */
 .rb-preview-column {
   position: sticky;
-  top: 90px;
+  top: 86px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .rb-preview-column {
+    position: static;
+  }
 }
 
 .rb-preview-toolbar {
@@ -488,15 +489,13 @@
 }
 
 .rb-preview-viewport {
-  background: #060d17;
+  background: #0f172a;
   border: 1px solid var(--card-border);
   border-radius: var(--radius-md);
-  padding: 24px;
-  display: flex;
-  justify-content: center;
-  overflow-x: auto;
+  padding: 18px;
+  display: block;
+  overflow: auto;
   max-height: calc(100vh - 180px);
-  overflow-y: auto;
 }
 
 /* --- The A4 Resume Paper Sheet --- */
@@ -510,13 +509,14 @@
   color: #1e293b;
   width: 210mm;
   min-height: 297mm;
+  margin: 0 auto;
   padding: 16mm 18mm;
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.2);
   font-family: var(--resume-font);
   font-size: var(--resume-size);
   line-height: 1.5;
   box-sizing: border-box;
-  transform-origin: top center;
+  transform-origin: top left;
   transition: all 0.2s ease;
   position: relative;
 }
@@ -1111,7 +1111,7 @@
 }
 
 .rb-template-card {
-  background: rgba(15, 34, 61, 0.7);
+  background: var(--bg-tertiary);
   border: 2px solid var(--card-border);
   border-radius: var(--radius-md);
   padding: 14px;

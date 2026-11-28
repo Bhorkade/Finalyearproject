@@ -1,110 +1,386 @@
+import os
 import sys
-import io
+import json
 import time
 import subprocess
 import re
-from typing import Dict, Any
+from typing import Dict, Any, List, Optional, Tuple
+import requests
+from dotenv import dotenv_values
+
+import config
 
 
-def chat_with_career_coach(message: str, user_context: dict = None) -> Dict[str, Any]:
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+DEFAULT_GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+
+
+def _get_groq_config() -> Tuple[str, str]:
     """
-    AI Career Coach (HireBot) processing engine.
-    Provides structured, contextual career and interview guidance.
+    Returns (api_key, model) reading from environment and reloading .env if needed
+    so adding GROQ_API_KEY to .env takes effect without requiring a server restart.
     """
-    msg = (message or "").strip().lower()
-    user_name = user_context.get("name", "Student") if user_context else "Student"
-    role = user_context.get("targetRole", "Software Engineer") if user_context else "Software Engineer"
+    api_key = os.getenv("GROQ_API_KEY", "").strip() or getattr(config, "GROQ_API_KEY", "").strip()
+    model = os.getenv("GROQ_MODEL", "").strip() or getattr(config, "GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+
+    if not api_key:
+        env_path = os.path.join(config.BASE_DIR, ".env")
+        if os.path.exists(env_path):
+            env_vals = dotenv_values(env_path)
+            api_key = (env_vals.get("GROQ_API_KEY") or "").strip()
+            env_model = (env_vals.get("GROQ_MODEL") or "").strip()
+            if env_model:
+                model = env_model
+
+    return api_key, model or DEFAULT_GROQ_MODELS[0]
+
+
+def get_ai_status() -> Dict[str, Any]:
+    """Returns current Groq configuration status without exposing secrets."""
+    api_key, model = _get_groq_config()
+    return {
+        "groqConfigured": bool(api_key),
+        "model": model,
+        "provider": "groq" if api_key else "fallback"
+    }
+
+
+def _call_groq_chat(
+    messages: List[Dict[str, str]],
+    temperature: float = 0.65,
+    max_tokens: int = 900,
+    response_format: Optional[Dict[str, str]] = None
+) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+    """
+    Calls Groq's OpenAI-compatible Chat Completions endpoint.
+    Returns (content, model_used, error_message).
+    """
+    api_key, preferred_model = _get_groq_config()
+    if not api_key:
+        return None, None, "GROQ_API_KEY is not configured."
+
+    models_to_try = [preferred_model] + [m for m in DEFAULT_GROQ_MODELS if m != preferred_model]
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json"
+    }
+
+    last_error = None
+    for model_name in models_to_try:
+        payload: Dict[str, Any] = {
+            "model": model_name,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens
+        }
+        if response_format:
+            payload["response_format"] = response_format
+
+        try:
+            resp = requests.post(GROQ_API_URL, headers=headers, json=payload, timeout=25)
+            if resp.status_code == 200:
+                data = resp.json()
+                choices = data.get("choices") or []
+                if choices:
+                    content = (choices[0].get("message") or {}).get("content", "").strip()
+                    if content:
+                        return content, model_name, None
+                last_error = "Empty response returned by Groq API."
+            else:
+                try:
+                    err_body = resp.json()
+                    last_error = (err_body.get("error") or {}).get("message") or resp.text
+                except Exception:
+                    last_error = f"HTTP {resp.status_code}"
+                # If unauthorized, no need to retry other models
+                if resp.status_code in (401, 403):
+                    break
+        except requests.RequestException as exc:
+            last_error = str(exc)
+
+    return None, None, last_error or "Unable to reach Groq API."
+
+
+def _build_system_prompt(user_context: Optional[dict], page_context: Optional[dict]) -> str:
+    user_name = (user_context or {}).get("name", "Student")
+    role = (user_context or {}).get("targetRole", "Software Engineer")
+    skills = (user_context or {}).get("skills") or []
+    skills_str = ", ".join(skills[:12]) if isinstance(skills, list) and skills else "Not specified"
+
+    ctx = page_context or {}
+    mode = ctx.get("mode", "interview-coach")
+    current_question = (ctx.get("currentQuestion") or "").strip()
+    test_title = (ctx.get("testTitle") or "").strip()
+    category = (ctx.get("category") or "").strip()
+
+    context_lines = [
+        f"Student Name: {user_name}",
+        f"Target Role: {role}",
+        f"Known Skills: {skills_str}",
+        f"Active Module: {mode}"
+    ]
+    if test_title:
+        context_lines.append(f"Current Mock Test / Assessment: {test_title}")
+    if category:
+        context_lines.append(f"Topic Category: {category}")
+    if current_question:
+        context_lines.append(f"Current Question on Screen: {current_question}")
+
+    return (
+        "You are HireBot, the AI Technical Tutor, Mock Interview Mentor, and Career Coach inside the HireReady platform.\n"
+        "User & Session Context:\n"
+        + "\n".join(f"- {line}" for line in context_lines)
+        + "\n\nGuidelines:\n"
+        "1. Answer the user's specific question directly, accurately, and concisely. Never reply with generic filler.\n"
+        "2. Match the user's language naturally (English, Hindi, or Hinglish) while keeping technical terms clear.\n"
+        "3. When helping with a mock test or coding/technical concept, explain the underlying concept clearly, give short code or STAR examples when useful, and use clean bullet points.\n"
+        "4. If a live official test question is on screen and the user asks for help, teach the concept and reasoning clearly so they learn."
+    )
+
+
+def _smart_fallback_reply(
+    message: str,
+    user_context: Optional[dict],
+    page_context: Optional[dict]
+) -> str:
+    """
+    Varied topic-aware fallback when GROQ_API_KEY is not configured or unreachable.
+    """
+    raw = (message or "").strip()
+    msg = raw.lower()
+    user_name = (user_context or {}).get("name", "Student")
+    role = (user_context or {}).get("targetRole", "Software Engineer")
+    ctx = page_context or {}
+    current_q = (ctx.get("currentQuestion") or "").strip()
 
     if not msg:
-        return {"reply": "Hello! I am HireBot, your AI Career Coach. How can I assist you with your career or interview preparation today?"}
+        return f"Hello {user_name}! I am HireBot, your AI Interview & Mock Test Assistant. Ask me any coding, DSA, SQL, resume, or interview question!"
 
-    # 1. Salary & Compensation Negotiation
-    if any(k in msg for k in ["salary", "compensation", "offer", "negotiate", "package", "equity", "base pay"]):
-        reply = (
-            f"Here is a proven negotiation strategy, {user_name}:\n\n"
-            "1. **Never Give the First Number**: When asked for target compensation, reply: "
-            "'I'm looking for a competitive offer aligned with the market rate and expectations for this role. What is the approved salary band for this position?'\n"
-            "2. **Anchor High with Data**: Benchmark using verified ranges on Levels.fyi for your target title.\n"
-            "3. **Negotiate the Total Package**: If base salary is fixed, negotiate signing bonuses, equity refreshers, remote work stipends, or accelerated review timelines."
+    if any(k in msg for k in ["hi", "hello", "hey", "namaste", "hii", "kaise ho", "kya haal"]):
+        return (
+            f"Hi {user_name}! Main HireBot hoon — aapka AI Mock Test & Interview Assistant.\n\n"
+            f"Aap mujhse **{role}** preparation, DSA, JavaScript, Python, SQL, System Design, ya kisi bhi interview question ke baare me pooch sakte ho!"
         )
 
-    # 2. Resume & ATS Optimization
-    elif any(k in msg for k in ["resume", "ats", "cv", "score", "format", "bullet"]):
-        reply = (
-            f"For high ATS pass-rates in {role} applications:\n\n"
-            "• **Standard Headings**: Always use single-word headings: 'Summary', 'Experience', 'Education', 'Projects', 'Skills'.\n"
-            "• **Action + Context + Metric**: Structure bullet points with the XYZ formula: 'Accomplished [X] as measured by [Y] by doing [Z]'.\n"
-            "• **File Format**: Standard single-column text-based PDF or DOCX without tables or graphics.\n"
-            "• **Upload Scan**: Use our built-in Python ATS Scanner above to get a full gap analysis against your target job description."
+    if any(k in msg for k in ["salary", "compensation", "offer", "negotiate", "package", "ctc", "lpa"]):
+        return (
+            f"Here is a negotiation strategy for {role}, {user_name}:\n\n"
+            "1. **Delay Sharing Numbers First**: Ask for the approved compensation band for the role.\n"
+            "2. **Benchmark Total Comp**: Compare base pay, joining bonus, and stock/equity.\n"
+            "3. **Back It With Impact**: Highlight quantified project outcomes and competing offers politely."
         )
 
-    # 3. Behavioral Interviews & STAR Method
-    elif any(k in msg for k in ["star", "behavioral", "conflict", "disagreement", "tell me about", "failure", "mistake"]):
-        reply = (
-            "When answering behavioral questions, use the **STAR Framework**:\n\n"
-            "• **Situation (15%)**: Briefly set the context, company, and stakes.\n"
-            "• **Task (15%)**: Clarify your exact responsibility and core challenge.\n"
-            "• **Action (50%)**: Detail the specific steps *you* took (emphasize 'I', not just 'we'). Highlight your technical rationale and leadership.\n"
-            "• **Result (20%)**: Conclude with quantifiable outcomes (e.g., 'reduced downtime by 40% and delivered 2 weeks ahead of schedule')."
+    if any(k in msg for k in ["resume", "ats", "cv", "score", "bullet"]):
+        return (
+            f"For high ATS scores in {role} applications:\n\n"
+            "• Use clean single-column layout and standard headings (`Experience`, `Projects`, `Skills`, `Education`).\n"
+            "• Write bullets using **Action + Tech + Metric** (e.g. 'Reduced API latency by 38% using Redis caching').\n"
+            "• Match keywords from the job description naturally."
         )
 
-    # 4. System Design & Technical Prep
-    elif any(k in msg for k in ["system design", "scalability", "architecture", "microservices", "database", "caching"]):
-        reply = (
-            "For System Design rounds at top tier tech companies:\n\n"
-            "1. **Clarify Requirements (5 mins)**: Functional vs Non-functional requirements, DAU/MAU scale, read-to-write ratios.\n"
-            "2. **High-Level Design (10 mins)**: Client → CDN/Load Balancer → API Gateways → Services → Cache (Redis) → DB (Postgres/Mongo).\n"
-            "3. **Deep Dives (20 mins)**: Data partitioning (sharding), replication, consistency models (CAP theorem), and failover.\n"
-            "4. **Identify Bottlenecks (5 mins)**: Single points of failure, rate limiting, and observability."
+    if any(k in msg for k in ["star", "behavioral", "conflict", "disagreement", "tell me about", "failure", "mistake", "hr", "introduce", "yourself"]):
+        extra = f"\n\nFor the current question (*{current_q}*), start with a 1-sentence **Situation**, state your **Task**, focus 60% on **Actions** you personally took, and end with a measurable **Result**." if current_q else ""
+        return (
+            "Structure behavioral answers using the **STAR Framework**:\n\n"
+            "• **Situation**: Brief project/team context.\n"
+            "• **Task**: Your specific responsibility.\n"
+            "• **Action**: Exact technical/leadership steps *you* took.\n"
+            "• **Result**: Quantified outcome (latency, uptime, time saved)."
+            + extra
         )
 
-    # 5. Career Gap / Transition
-    elif any(k in msg for k in ["gap", "transition", "switch", "fresher", "experience"]):
-        reply = (
-            f"Framing your background for {role}:\n\n"
-            "• Frame any gap or transition around continuous upskilling: mention masterclasses, production-grade projects, and open-source contributions.\n"
-            "• Emphasize transferable skills (problem solving, engineering rigor, system design).\n"
-            "• Build 2-3 deep, end-to-end full stack projects with live deployment links and public GitHub repositories."
+    if any(k in msg for k in ["javascript", "js", "closure", "promise", "async", "event loop", "hoisting", "react"]):
+        return (
+            "Quick **JavaScript / Frontend** refresher:\n\n"
+            "• **Closures**: Inner functions retain lexical scope references to outer variables even after the outer function returns.\n"
+            "• **Event Loop**: Synchronous Call Stack runs first, then **Microtasks** (`Promise.then`, `queueMicrotask`), then **Macrotasks** (`setTimeout`, DOM events).\n"
+            "• **React**: Use `useMemo`/`useCallback` only when profiling shows expensive re-renders; keep state minimal and normalized."
         )
 
-    # Default Coach Response
-    else:
-        reply = (
-            f"That's a great question, {user_name}! In your preparation for {role} positions, "
-            "focus on mastering core data structures, quantifying real achievements on your resume, "
-            "and practicing concise communication. Would you like tips on mock interview questions, "
-            "salary negotiation, or optimizing your ATS score?"
+    if any(k in msg for k in ["python", "django", "flask", "gil", "decorator", "generator"]):
+        return (
+            "Quick **Python** interview points:\n\n"
+            "• **Generators (`yield`)** compute items lazily in O(1) memory vs lists.\n"
+            "• **Decorators** wrap functions to add logging, auth, or caching cleanly.\n"
+            "• **GIL** allows one thread to execute Python bytecode at a time — use `multiprocessing` for CPU-bound work and `asyncio`/threads for I/O-bound work."
         )
 
-    return {"reply": reply}
+    if any(k in msg for k in ["dsa", "algorithm", "complexity", "big o", "quicksort", "mergesort", "binary search", "stack", "queue", "tree", "dp"]):
+        return (
+            "Quick **DSA & Complexity** guide:\n\n"
+            "• **Binary Search**: O(log N) on sorted/monotonic search spaces.\n"
+            "• **Stack vs Queue**: Stack is LIFO (DFS, expression parsing); Queue is FIFO (BFS, scheduling).\n"
+            "• **QuickSort vs MergeSort**: QuickSort is O(N log N) average, O(N²) worst-case, in-place; MergeSort is guaranteed O(N log N) using O(N) extra space."
+        )
+
+    if any(k in msg for k in ["sql", "mongo", "mongodb", "database", "dbms", "acid", "index", "normalization"]):
+        return (
+            "Quick **Database & SQL/MongoDB** essentials:\n\n"
+            "• **ACID**: Atomicity (all-or-nothing), Consistency (valid state), Isolation (concurrent safety), Durability (persisted commits).\n"
+            "• **Indexing**: B-Tree indexes speed up reads to O(log N) at the cost of extra write overhead.\n"
+            "• **MongoDB `$elemMatch`**: Matches documents where a single array element satisfies all specified conditions."
+        )
+
+    if any(k in msg for k in ["system design", "scalability", "architecture", "microservices", "caching", "redis", "cap", "load balancer"]):
+        return (
+            "For **System Design** interviews:\n\n"
+            "1. **Clarify scale**: QPS, read/write ratio, latency SLA.\n"
+            "2. **Core stack**: CDN -> Load Balancer -> Stateless APIs -> Redis Cache -> Sharded DB + Message Queue.\n"
+            "3. **CAP Theorem**: During a network partition (P), choose Consistency (CP) or Availability (AP)."
+        )
+
+    if current_q:
+        return (
+            f"Regarding **\"{current_q}\"**:\n\n"
+            f"Break your answer into 3 clear parts for a {role} role: **(1)** core concept or context, **(2)** concrete technical steps or trade-offs you chose, and **(3)** measurable impact.\n\n"
+            "*(Note: Add `GROQ_API_KEY` in `.env` to unlock full live Groq LLM answers for any custom prompt.)*"
+        )
+
+    return (
+        f"You asked: *\"{raw}\"*\n\n"
+        f"I'm currently running in offline fallback mode because `GROQ_API_KEY` is not set in `.env` yet. "
+        f"Add a free Groq API key in `.env` (`GROQ_API_KEY=gsk_...`) and I'll answer every custom question dynamically using Groq Llama 3.3!\n\n"
+        f"Meanwhile, you can ask me about **JavaScript, Python, DSA, SQL/MongoDB, System Design, STAR Behavioral rounds, Resume ATS, or Salary Negotiation**."
+    )
+
+
+def chat_with_career_coach(
+    message: str,
+    user_context: dict = None,
+    history: Optional[List[Dict[str, str]]] = None,
+    page_context: Optional[dict] = None
+) -> Dict[str, Any]:
+    """
+    AI Chatbot engine (HireBot) powered by Groq API with conversation history
+    and graceful local fallback when GROQ_API_KEY is not configured.
+    """
+    user_msg = (message or "").strip()
+    api_key, model = _get_groq_config()
+
+    if not user_msg:
+        return {
+            "reply": "Hello! I am HireBot, your Groq-powered AI Career & Mock Test Assistant. Ask me anything!",
+            "provider": "groq" if api_key else "fallback",
+            "model": model,
+            "groqConfigured": bool(api_key)
+        }
+
+    if api_key:
+        system_prompt = _build_system_prompt(user_context, page_context)
+        messages: List[Dict[str, str]] = [{"role": "system", "content": system_prompt}]
+
+        if isinstance(history, list):
+            for item in history[-12:]:
+                if not isinstance(item, dict):
+                    continue
+                role = item.get("role")
+                content = (item.get("content") or "").strip()
+                if role in ("user", "assistant") and content:
+                    messages.append({"role": role, "content": content[:2000]})
+
+        # Avoid duplicating the latest user turn if frontend already appended it to history
+        if not (messages and messages[-1]["role"] == "user" and messages[-1]["content"] == user_msg):
+            messages.append({"role": "user", "content": user_msg})
+
+        reply_text, used_model, err = _call_groq_chat(messages)
+        if reply_text:
+            return {
+                "reply": reply_text,
+                "provider": "groq",
+                "model": used_model or model,
+                "groqConfigured": True
+            }
+
+        # If Groq failed transiently or key was invalid, return fallback + diagnostic note
+        fallback = _smart_fallback_reply(user_msg, user_context, page_context)
+        return {
+            "reply": f"{fallback}\n\n*(Groq API fallback notice: {err})*",
+            "provider": "fallback",
+            "model": model,
+            "groqConfigured": True,
+            "error": err
+        }
+
+    fallback = _smart_fallback_reply(user_msg, user_context, page_context)
+    return {
+        "reply": fallback,
+        "provider": "fallback",
+        "model": model,
+        "groqConfigured": False
+    }
 
 
 def evaluate_mock_interview(question: str, answer_text: str, target_role: str = "Software Engineer") -> Dict[str, Any]:
     """
     Evaluates student mock interview response against STAR criteria,
     communication clarity, technical depth, and actionable feedback.
+    Uses Groq API when configured, with deterministic STAR scoring fallback.
     """
     ans = (answer_text or "").strip()
     words = ans.split()
     word_count = len(words)
 
-    if word_count < 15:
+    if word_count < 10:
         return {
-            "overallScore": 45,
-            "communicationScore": 50,
-            "starMethodScore": 40,
-            "technicalDepthScore": 45,
+            "overallScore": 42,
+            "communicationScore": 48,
+            "starMethodScore": 35,
+            "technicalDepthScore": 40,
+            "provider": "local",
             "feedback": [
                 "Your response is too brief for an interview setting.",
                 "Structure your answer with more context: explain the situation, what action you took, and the measured outcome."
             ],
-            "strengths": ["Answered directly"],
-            "suggestions": ["Aim for 120-250 words when responding to behavioral or technical scenarios."]
+            "strengths": ["Attempted the question"],
+            "suggestions": ["Aim for 100-220 words covering Situation, Task, Action, and measurable Result."]
         }
 
-    # Evaluate criteria
+    api_key, _ = _get_groq_config()
+    if api_key:
+        eval_prompt = (
+            f"Evaluate this candidate interview answer for a {target_role} position.\n"
+            f"Question: {question}\n"
+            f"Candidate Answer: {ans}\n\n"
+            "Respond ONLY with valid JSON matching this schema:\n"
+            "{\n"
+            '  "overallScore": integer (0-100),\n'
+            '  "communicationScore": integer (0-100),\n'
+            '  "starMethodScore": integer (0-100),\n'
+            '  "technicalDepthScore": integer (0-100),\n'
+            '  "feedback": [2-3 concise sentences],\n'
+            '  "strengths": [1-3 short bullet strings],\n'
+            '  "suggestions": [1-3 actionable improvement strings]\n'
+            "}"
+        )
+        raw_json, used_model, _ = _call_groq_chat(
+            [
+                {"role": "system", "content": "You are a senior FAANG technical interviewer. Return strict JSON only."},
+                {"role": "user", "content": eval_prompt}
+            ],
+            temperature=0.3,
+            max_tokens=500,
+            response_format={"type": "json_object"}
+        )
+        if raw_json:
+            try:
+                parsed = json.loads(raw_json)
+                return {
+                    "overallScore": max(0, min(100, int(parsed.get("overallScore", 75)))),
+                    "communicationScore": max(0, min(100, int(parsed.get("communicationScore", 75)))),
+                    "starMethodScore": max(0, min(100, int(parsed.get("starMethodScore", 75)))),
+                    "technicalDepthScore": max(0, min(100, int(parsed.get("technicalDepthScore", 75)))),
+                    "feedback": parsed.get("feedback") or ["Evaluated via Groq AI."],
+                    "strengths": parsed.get("strengths") or ["Clear explanation."],
+                    "suggestions": parsed.get("suggestions") or ["Include more concrete metrics."],
+                    "provider": "groq",
+                    "model": used_model
+                }
+            except Exception:
+                pass
+
+    # Deterministic STAR evaluator fallback
     has_situation = any(k in ans.lower() for k in ["when", "during", "at my", "project", "team", "company", "situation", "faced"])
-    has_action = any(k in ans.lower() for k in ["i implemented", "i built", "i designed", "i decided", "i analyzed", "i resolved", "i optimized", "i spearheaded"])
+    has_action = any(k in ans.lower() for k in ["i implemented", "i built", "i designed", "i decided", "i analyzed", "i resolved", "i optimized", "i spearheaded", "i created", "i fixed"])
     has_result = any(k in ans.lower() for k in ["result", "increased", "reduced", "improved", "saved", "%", "successfully", "delivered", "metrics"])
     has_metrics = bool(re.search(r"(\d+%|\$\d+|\b\d+\s*(?:days|weeks|ms|users|requests))", ans))
 
@@ -137,6 +413,7 @@ def evaluate_mock_interview(question: str, answer_text: str, target_role: str = 
         "communicationScore": comm_score,
         "starMethodScore": star_score,
         "technicalDepthScore": tech_score,
+        "provider": "local",
         "feedback": feedback or ["Strong, articulate response fitting for premier engineering interviews."],
         "strengths": strengths or ["Good clarity and professional demeanor."],
         "suggestions": suggestions or ["Keep answers within 2 minutes in live interviews."]

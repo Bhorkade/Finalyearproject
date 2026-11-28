@@ -1,11 +1,13 @@
 /**
  * HireReady AI - Global Application Shell & Interactive Tools
- * Handles toasts, theme switching, mobile drawer, ATS scan, Code Editor, Mock Interview, Quizzes, and Chatbot
+ * Handles toasts, theme switching, mobile drawer, ATS scan, Code Editor, Mock Interview, Quizzes, and Groq Chatbot
  */
 
 const App = {
   theme: localStorage.getItem("hireready_theme") || "light",
   chartInstance: null,
+  chatHistory: [],
+  chatBusy: false,
 
   init() {
     if (!localStorage.getItem("hireready_theme_v3")) {
@@ -16,6 +18,60 @@ const App = {
     this.applyTheme(this.theme);
     this.setupThemeToggle();
     this.setupMobileSidebar();
+    this.initChatbotStatus();
+  },
+
+  escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  },
+
+  formatChatMessage(text) {
+    const escaped = this.escapeHtml(text || "");
+    // Code blocks ```...```
+    let html = escaped.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
+      return `<pre class="chat-code-block"><code>${code.trim()}</code></pre>`;
+    });
+    // Inline code `...`
+    html = html.replace(/`([^`\n]+)`/g, '<code class="chat-inline-code">$1</code>');
+    // Bold **...**
+    html = html.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    // Italic *...*
+    html = html.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+    // Line breaks
+    html = html.replace(/\n/g, "<br>");
+    return html;
+  },
+
+  async initChatbotStatus() {
+    const badges = document.querySelectorAll("[data-hirebot-status]");
+    if (!badges.length) return;
+    try {
+      const res = await API.get("/ai/status");
+      if (res && res.success && res.data) {
+        this.updateChatbotStatusBadges(res.data);
+      }
+    } catch (e) {
+      // Ignore silent status check errors on public pages
+    }
+  },
+
+  updateChatbotStatusBadges(status) {
+    const badges = document.querySelectorAll("[data-hirebot-status]");
+    badges.forEach((badge) => {
+      if (status && status.groqConfigured) {
+        badge.className = "badge badge-emerald";
+        badge.innerHTML = `<i class="fa-solid fa-bolt"></i> Groq AI (${this.escapeHtml(status.model || "Llama 3.3")})`;
+      } else {
+        badge.className = "badge badge-amber";
+        badge.innerHTML = '<i class="fa-solid fa-circle-info"></i> Local Mode (Add GROQ_API_KEY in .env)';
+      }
+    });
   },
 
   /* Toast Notification */
@@ -131,7 +187,6 @@ const App = {
       const newScore = Math.floor(Math.random() * 15) + 82;
       this.renderAtsGauge(newScore);
 
-      // If user logged in, persist ATS score to backend
       const user = Auth.getUser();
       if (user) {
         try {
@@ -163,6 +218,7 @@ const App = {
     const waveform = document.getElementById("interview-waveform");
     const startBtn = document.getElementById("start-interview-btn");
     const stopBtn = document.getElementById("stop-interview-btn");
+    const evalCard = document.getElementById("interview-evaluation-card");
 
     if (placeholder) placeholder.style.display = "none";
     if (video) video.style.display = "block";
@@ -170,8 +226,9 @@ const App = {
     if (waveform) waveform.style.display = "flex";
     if (startBtn) startBtn.style.display = "none";
     if (stopBtn) stopBtn.style.display = "inline-flex";
+    if (evalCard) evalCard.style.display = "none";
 
-    this.showToast("Live interview recording simulation started.", "info");
+    this.showToast("Live interview simulation started. Type your answer and click Finish & View Evaluation.", "info");
   },
 
   async stopMockInterview() {
@@ -190,14 +247,26 @@ const App = {
     if (stopBtn) stopBtn.style.display = "none";
 
     const questionTitle = document.getElementById("current-question-title")?.textContent || "Behavioral scenario";
+    const answerEl = document.getElementById("interview-answer-input");
+    const userAnswer = answerEl ? answerEl.value.trim() : "";
+    const answerPayload = userAnswer || (
+      "I led the migration of our service into microservices. When we encountered a bottleneck, " +
+      "I analyzed the telemetry, identified high latency in database queries, and implemented Redis caching. " +
+      "This resulted in reducing API response times by 38% and successfully scaling to 50k users."
+    );
+
+    if (answerEl && !userAnswer) {
+      this.showToast("No custom answer entered — evaluating sample STAR response.", "info");
+    }
 
     try {
       const res = await API.post("/ai/interview-evaluate", {
         question: questionTitle,
-        answer: "I led the migration of our service into microservices. When we encountered a bottleneck, I analyzed the telemetry, identified high latency in database queries, and implemented Redis caching. This resulted in reducing API response times by 38% and successfully scaling to 50k users."
+        answer: answerPayload
       });
       if (res.success && res.data) {
         const evalData = res.data;
+        this.renderInterviewEvaluation(evalData);
         this.showToast(
           `AI Evaluation Complete: Overall ${evalData.overallScore}%, STAR ${evalData.starMethodScore}%, Comm ${evalData.communicationScore}%!`,
           "success"
@@ -214,39 +283,154 @@ const App = {
     );
   },
 
-  /* AI Chatbot */
-  async sendChatMessage() {
-    const input = document.getElementById("chat-user-input");
+  renderInterviewEvaluation(evalData) {
+    const card = document.getElementById("interview-evaluation-card");
+    if (!card || !evalData) return;
+
+    const strengths = (evalData.strengths || []).map(s => `<li>${this.escapeHtml(s)}</li>`).join("");
+    const suggestions = (evalData.suggestions || []).map(s => `<li>${this.escapeHtml(s)}</li>`).join("");
+    const feedback = (evalData.feedback || []).map(s => `<p style="margin: 0 0 6px;">${this.escapeHtml(s)}</p>`).join("");
+
+    card.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+        <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">
+          <i class="fa-solid fa-chart-line" style="color: var(--accent-emerald); margin-right: 6px;"></i> AI Interview Evaluation Report
+        </h4>
+        <span class="badge badge-indigo">${evalData.provider === "groq" ? "Evaluated via Groq AI" : "STAR Rubric Engine"}</span>
+      </div>
+      <div class="grid-4-col" style="margin-bottom: 16px;">
+        <div class="stat-card" style="padding: 12px;">
+          <div style="font-size: 0.72rem; color: var(--text-dim); font-weight: 700;">OVERALL</div>
+          <div style="font-size: 1.4rem; font-weight: 800; color: var(--accent-emerald);">${evalData.overallScore}%</div>
+        </div>
+        <div class="stat-card" style="padding: 12px;">
+          <div style="font-size: 0.72rem; color: var(--text-dim); font-weight: 700;">STAR METHOD</div>
+          <div style="font-size: 1.4rem; font-weight: 800; color: var(--blue-500);">${evalData.starMethodScore}%</div>
+        </div>
+        <div class="stat-card" style="padding: 12px;">
+          <div style="font-size: 0.72rem; color: var(--text-dim); font-weight: 700;">COMMUNICATION</div>
+          <div style="font-size: 1.4rem; font-weight: 800; color: var(--accent-cyan);">${evalData.communicationScore}%</div>
+        </div>
+        <div class="stat-card" style="padding: 12px;">
+          <div style="font-size: 0.72rem; color: var(--text-dim); font-weight: 700;">TECH DEPTH</div>
+          <div style="font-size: 1.4rem; font-weight: 800; color: var(--accent-purple);">${evalData.technicalDepthScore}%</div>
+        </div>
+      </div>
+      <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">${feedback}</div>
+      <div class="grid-2-col">
+        <div style="padding: 12px; border-radius: var(--radius-sm); background: var(--accent-emerald-subtle); border: 1px solid rgba(16,185,129,0.25);">
+          <strong style="font-size: 0.82rem; color: var(--accent-emerald);">Strengths</strong>
+          <ul style="margin: 6px 0 0 18px; font-size: 0.84rem; color: var(--text-main);">${strengths}</ul>
+        </div>
+        <div style="padding: 12px; border-radius: var(--radius-sm); background: var(--accent-amber-subtle); border: 1px solid rgba(245,158,11,0.25);">
+          <strong style="font-size: 0.82rem; color: var(--accent-amber);">Actionable Suggestions</strong>
+          <ul style="margin: 6px 0 0 18px; font-size: 0.84rem; color: var(--text-main);">${suggestions}</ul>
+        </div>
+      </div>
+    `;
+    card.style.display = "block";
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  },
+
+  /* Groq-Powered Multi-Turn AI Chatbot */
+  clearChat(boxId = "chat-messages-box", greeting = null) {
+    this.chatHistory = [];
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    const msg = greeting || "Chat cleared! Ask me anything about mock tests, coding concepts, DSA, resume tips, or interview answers.";
+    box.innerHTML = `<div class="chat-bubble ai">${this.formatChatMessage(msg)}</div>`;
+  },
+
+  sendQuickPrompt(promptText, inputId = "chat-user-input", options = {}) {
+    const input = document.getElementById(inputId);
     if (!input) return;
+    input.value = promptText;
+    this.sendChatMessage({ inputId, ...options });
+  },
+
+  async sendChatMessage(options = {}) {
+    if (this.chatBusy) return;
+
+    const inputId = options.inputId || "chat-user-input";
+    const boxId = options.boxId || "chat-messages-box";
+    const input = document.getElementById(inputId);
+    const box = document.getElementById(boxId);
+    if (!input || !box) return;
+
     const txt = input.value.trim();
     if (!txt) return;
 
-    const box = document.getElementById("chat-messages-box");
-    if (!box) return;
+    const context = typeof options.getContext === "function"
+      ? options.getContext()
+      : (options.context || this.detectPageChatContext());
 
-    box.innerHTML += `<div class="chat-bubble user" style="padding: 12px 18px; background: var(--accent-indigo); color: white; border-radius: 12px; margin-bottom: 12px; align-self: flex-end; max-width: 80%;">${txt}</div>`;
+    box.innerHTML += `<div class="chat-bubble user">${this.escapeHtml(txt)}</div>`;
     input.value = "";
     box.scrollTop = box.scrollHeight;
 
     const typingId = `typing-${Date.now()}`;
-    box.innerHTML += `<div id="${typingId}" class="chat-bubble ai" style="padding: 12px 18px; background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 12px; align-self: flex-start; max-width: 80%; color: var(--text-dim);"><i class="fa-solid fa-spinner fa-spin"></i> HireBot thinking...</div>`;
+    box.innerHTML += `<div id="${typingId}" class="chat-bubble ai typing"><i class="fa-solid fa-spinner fa-spin"></i> HireBot thinking...</div>`;
     box.scrollTop = box.scrollHeight;
 
+    this.chatBusy = true;
+    input.disabled = true;
+
     try {
-      const res = await API.post("/ai/chat", { message: txt });
+      const res = await API.post("/ai/chat", {
+        message: txt,
+        history: this.chatHistory.slice(-12),
+        context
+      });
       const indicator = document.getElementById(typingId);
       if (indicator) indicator.remove();
 
-      const reply = (res && res.data && res.data.reply) || "Focus on quantifying outcomes with metrics. How else can I assist your interview prep?";
-      const formatted = reply.replace(/\n/g, "<br>");
-      box.innerHTML += `<div class="chat-bubble ai" style="padding: 12px 18px; background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 12px; align-self: flex-start; max-width: 80%; line-height: 1.5;">${formatted}</div>`;
+      const data = (res && res.data) || {};
+      const reply = data.reply || "I couldn't generate a response right now. Please try again.";
+
+      this.chatHistory.push({ role: "user", content: txt });
+      this.chatHistory.push({ role: "assistant", content: reply });
+      if (this.chatHistory.length > 24) {
+        this.chatHistory = this.chatHistory.slice(-24);
+      }
+
+      if (typeof data.groqConfigured === "boolean") {
+        this.updateChatbotStatusBadges(data);
+      }
+
+      box.innerHTML += `<div class="chat-bubble ai">${this.formatChatMessage(reply)}</div>`;
       box.scrollTop = box.scrollHeight;
     } catch (e) {
       const indicator = document.getElementById(typingId);
       if (indicator) indicator.remove();
-      box.innerHTML += `<div class="chat-bubble ai" style="padding: 12px 18px; background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 12px; align-self: flex-start; max-width: 80%; line-height: 1.5;">Focus on quantifying your achievements with metrics and mapping your skills directly to the role requirements.</div>`;
+      box.innerHTML += `<div class="chat-bubble ai">${this.escapeHtml("Connection error: " + (e.message || "Unable to reach HireBot server."))}</div>`;
       box.scrollTop = box.scrollHeight;
+    } finally {
+      this.chatBusy = false;
+      input.disabled = false;
+      input.focus();
     }
+  },
+
+  detectPageChatContext() {
+    const interviewQuestion = document.getElementById("current-question-title")?.textContent?.trim();
+    if (interviewQuestion) {
+      return {
+        mode: "mock-interview",
+        currentQuestion: interviewQuestion
+      };
+    }
+    const examTitle = document.getElementById("exam-test-title")?.textContent?.trim();
+    const examQuestion = document.getElementById("exam-q-statement")?.textContent?.trim();
+    const liveExamVisible = document.getElementById("live-exam-view")?.style.display !== "none";
+    if (liveExamVisible && examQuestion) {
+      return {
+        mode: "mock-test",
+        testTitle: examTitle || "Mock Test",
+        category: document.getElementById("exam-badge-category")?.textContent?.trim() || "",
+        currentQuestion: examQuestion
+      };
+    }
+    return { mode: "career-coach" };
   },
 
   /* Resume Builder WYSIWYG Sync */

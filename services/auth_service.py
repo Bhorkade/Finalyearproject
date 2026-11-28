@@ -103,7 +103,7 @@ def register_student(name: str, email: str, password: str, target_role: str = "S
         "streak": 1,
         "xp": 100,
         "level": "Level 1 - Tech Contender",
-        "atsScore": 85,
+        "atsScore": None,
         "status": "active",
         "lastLogin": datetime.utcnow(),
         "lastActivity": datetime.utcnow(),
